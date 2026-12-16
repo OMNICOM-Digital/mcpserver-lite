@@ -124,7 +124,7 @@ to an already-connected client (no SSE).
 ## Need to write, not just read?
 
 MCP Server Lite is the free, read-only edition. The full **MCP Server**
-plugin from OMNICOM s.r.o. adds write tools: creating and updating
+plugin from OMNICOM adds write tools: creating and updating
 tickets, followups, tasks, solutions, assignments and validations,
 documents, knowledge base articles, users and groups, projects and form
 submissions, with write confirmation, a language check, per-tool on/off
