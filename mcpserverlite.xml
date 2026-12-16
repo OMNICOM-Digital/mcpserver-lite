@@ -10,7 +10,7 @@
     </short>
     <long>
       <en>
-**MCP Server Lite** connects GLPI to AI assistants over the Model Context Protocol (MCP), read-only. It is the free edition of the MCP Server plugin by OMNICOM s.r.o.
+**MCP Server Lite** connects GLPI to AI assistants over the Model Context Protocol (MCP), read-only. It is the free edition of the MCP Server plugin by OMNICOM.
 
 ### Capabilities
 - 33 read-only tools: tickets and ITIL categories, knowledge base, service catalog forms, projects, users, groups, entities and session context
@@ -38,7 +38,7 @@ The full [MCP Server](https://github.com/OMNICOM-Digital/mcpserver) plugin adds 
   <issues>https://github.com/OMNICOM-Digital/mcpserver-lite/issues</issues>
   <readme>https://raw.githubusercontent.com/OMNICOM-Digital/mcpserver-lite/main/README.md</readme>
   <authors>
-    <author>OMNICOM s.r.o.</author>
+    <author>OMNICOM</author>
   </authors>
   <versions>
     <version>
