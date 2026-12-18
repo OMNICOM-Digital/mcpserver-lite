@@ -41,8 +41,16 @@ function plugin_mcpserverlite_user_state_changed(CommonDBTM $item): void
     if ($userId <= 0) {
         return;
     }
-    $purged = !$DB->request(['COUNT' => 'c', 'FROM' => 'glpi_users', 'WHERE' => ['id' => $userId]])->current()['c'];
-    if (!$purged && !empty($item->fields['is_active']) && empty($item->fields['is_deleted'])) {
+    // Read the state from the database, not from $item->fields: when a user
+    // is moved to the trash, core's CommonDBTM::deleteFromDB() sets
+    // is_deleted = 1 in the table but not in $item->fields, so the item
+    // still looks active when item_delete runs (verified on 11.0/bugfixes).
+    $row = $DB->request([
+        'SELECT' => ['is_active', 'is_deleted'],
+        'FROM'   => 'glpi_users',
+        'WHERE'  => ['id' => $userId],
+    ])->current();
+    if (is_array($row) && !empty($row['is_active']) && empty($row['is_deleted'])) {
         return;
     }
 
