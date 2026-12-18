@@ -17,7 +17,7 @@
 
 use Glpi\Http\SessionManager;
 
-define('PLUGIN_MCPSERVERLITE_VERSION', '1.1.0');
+define('PLUGIN_MCPSERVERLITE_VERSION', '1.1.1');
 
 // GLPI 11.0.11 or newer — every verification pass was done against a live GLPI 11
 // instance (11.0/bugfixes for anything version-sensitive). GLPI 10 has not
@@ -30,6 +30,8 @@ define('PLUGIN_MCPSERVERLITE_MAX_GLPI', '11.9.99');
  */
 function plugin_init_mcpserverlite()
 {
+    global $PLUGIN_HOOKS;
+
     // RFC 8414 requires the OAuth discovery document at the domain root:
     // /.well-known/oauth-authorization-server. A plugin cannot serve a file
     // from outside /plugins/mcpserverlite/, but GLPI's catch-all rewrite
@@ -40,26 +42,50 @@ function plugin_init_mcpserverlite()
     //
     // Trade-off, deliberately accepted: this only works while the plugin is
     // active. If the full "mcpserver" plugin is active on the same GLPI, it
-    // answers the same path with the same document — whichever loads first
-    // responds; the output is identical, so there is no conflict.
+    // answers the same path; whichever loads first responds. The document
+    // must therefore stay identical to the full plugin's (mcpserver 1.10.0
+    // setup.php); a Lite that still served the old one could answer in place
+    // of a fixed full plugin.
     // Do not "clean this up" without re-reading this comment: it is a
     // pragmatic workaround, not GLPI's documented approach to RFC 8414.
     $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
     if ($requestPath === '/.well-known/oauth-authorization-server') {
-        $host = $_SERVER['HTTP_HOST'] ?? '';
+        // 1.1.1 (security, as mcpserver 1.10.0 F-05): built from GLPI's
+        // configured URL (Setup > General > URL of the application), not from
+        // the Host header, so a forged Host cannot poison a cached discovery
+        // document and a reverse proxy without HTTPS still gets the right
+        // URLs. Only the grants an MCP client needs are advertised: no
+        // password (ROPC bypasses browser consent and MFA), no
+        // client_credentials (a token without a user is refused anyway). The
+        // Host header is only a fallback for an instance without url_base.
+        global $CFG_GLPI;
+        $base = rtrim((string) ($CFG_GLPI['url_base'] ?? ''), '/');
+        if ($base === '') {
+            $base = 'https://' . ($_SERVER['HTTP_HOST'] ?? '');
+        }
         header('Content-Type: application/json');
         echo json_encode([
-            'issuer'                                => "https://{$host}",
-            'authorization_endpoint'                 => "https://{$host}/api.php/v2/authorize",
-            'token_endpoint'                          => "https://{$host}/api.php/v2/token",
+            'issuer'                                => $base,
+            'authorization_endpoint'                 => $base . '/api.php/v2/authorize',
+            'token_endpoint'                          => $base . '/api.php/v2/token',
             'response_types_supported'                => ['code'],
-            'grant_types_supported'                    => ['authorization_code', 'refresh_token', 'client_credentials', 'password'],
+            'grant_types_supported'                    => ['authorization_code', 'refresh_token'],
             'code_challenge_methods_supported'         => ['S256'],
             'token_endpoint_auth_methods_supported'    => ['client_secret_post', 'none'],
             'scopes_supported'                         => ['api', 'user', 'email', 'status', 'inventory', 'graphql'],
         ]);
         exit;
     }
+
+    // 1.1.1 (security, as mcpserver 1.10.0 §C.3): GLPI core does not revoke
+    // OAuth tokens when a user is deactivated or deleted, and its refresh
+    // grant does not look at the user. The per-request check in
+    // OAuthTokenAuth stops such a session; these hooks also remove the
+    // tokens, so the AI client has to sign in again. See hook.php. With the
+    // full plugin active too, both hooks run; the removal is idempotent.
+    $PLUGIN_HOOKS['item_update']['mcpserverlite'] = ['User' => 'plugin_mcpserverlite_user_state_changed'];
+    $PLUGIN_HOOKS['item_delete']['mcpserverlite'] = ['User' => 'plugin_mcpserverlite_user_state_changed'];
+    $PLUGIN_HOOKS['item_purge']['mcpserverlite']  = ['User' => 'plugin_mcpserverlite_user_state_changed'];
 }
 
 /**

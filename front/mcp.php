@@ -11,8 +11,10 @@
  * entirely via OAuthTokenAuth against the Authorization header (OAuth is
  * the only supported auth path).
  *
- * Read-only by construction: ToolRegistry contains no write tool, and the
- * plugin ships no code that creates, updates or deletes GLPI data.
+ * Read-only by construction: ToolRegistry contains no write tool, and no
+ * tool creates, updates or deletes GLPI data. (Since 1.1.1 the only write is
+ * hook.php removing a deactivated user's OAuth tokens, on an administrator's
+ * own change in GLPI.)
  */
 
 use GlpiPlugin\Mcpserverlite\OAuthTokenAuth;
@@ -31,11 +33,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-function mcp_error_response($id, int $code, string $message): void
+function mcp_error_response($id, int $code, string $message, string $authError = ''): void
 {
     if ($code === 401) {
         global $CFG_GLPI;
-        header('WWW-Authenticate: Bearer resource_metadata="' . $CFG_GLPI['url_base'] . '/plugins/mcpserverlite/front/oauth-protected-resource.php"');
+        // 1.1.1 (as mcpserver 1.9.0): a token that is valid for an account
+        // that may no longer sign in gets RFC 6750's invalid_token with one
+        // fixed description (the reason itself is not disclosed).
+        header('WWW-Authenticate: Bearer resource_metadata="' . $CFG_GLPI['url_base']
+            . '/plugins/mcpserverlite/front/oauth-protected-resource.php"'
+            . ($authError !== '' ? ', error="invalid_token", error_description="' . $authError . '"' : ''));
     }
     http_response_code($code >= 400 && $code < 600 ? $code : 500);
     echo json_encode([
@@ -73,6 +80,14 @@ if (str_starts_with($method, 'notifications/')) {
 try {
     OAuthTokenAuth::authenticate();
 } catch (Exception $oauthException) {
+    if ($oauthException->getMessage() === 'oauth_user_not_allowed') {
+        mcp_error_response(
+            $id,
+            401,
+            'oauth_user_not_allowed: the GLPI account cannot sign in. Contact your GLPI administrator.',
+            'The GLPI account cannot sign in. Contact your GLPI administrator.'
+        );
+    }
     mcp_error_response($id, 401, 'authentication_failed');
 }
 

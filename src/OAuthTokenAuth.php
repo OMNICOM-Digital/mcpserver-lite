@@ -65,10 +65,46 @@ class OAuthTokenAuth
             throw new Exception('oauth_token_missing_api_scope', 403);
         }
 
+        // 1.1.1 (security, as mcpserver 1.9.0 F-03): never start a session
+        // for a user who no longer exists or may no longer log in. A valid
+        // access token (or a long-lived refresh token) must not outlive
+        // deactivation of the account in GLPI. Same conditions as an
+        // interactive login in core Auth::login(): exists, active, not
+        // deleted, within the validity window. Up to 1.1.0 such a session
+        // got no profile and every call was refused with 403, but the client
+        // was never told to sign in again. One generic error, so the reason
+        // is not disclosed.
+        $user = new User();
+        if (!$user->getFromDB((int) $result['user_id']) || !self::isUserAllowed($user->fields)) {
+            throw new Exception('oauth_user_not_allowed', 401);
+        }
+
         $auth = new Auth();
         $auth->auth_succeded = true;
-        $auth->user = new User();
-        $auth->user->getFromDB($result['user_id']);
+        $auth->user = $user;
         Session::init($auth);
+    }
+
+    /**
+     * @param array<string, mixed> $fields glpi_users row
+     */
+    private static function isUserAllowed(array $fields): bool
+    {
+        if ((int) ($fields['is_active'] ?? 0) !== 1) {
+            return false;
+        }
+        if ((int) ($fields['is_deleted'] ?? 0) !== 0) {
+            return false;
+        }
+        $now   = $_SESSION['glpi_currenttime'] ?? date('Y-m-d H:i:s');
+        $begin = $fields['begin_date'] ?? null;
+        $end   = $fields['end_date'] ?? null;
+        if (!empty($begin) && $begin > $now) {
+            return false;
+        }
+        if (!empty($end) && $end < $now) {
+            return false;
+        }
+        return true;
     }
 }
