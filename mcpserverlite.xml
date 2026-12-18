@@ -26,7 +26,7 @@
 Supports on-premise GLPI 11.0.11 to 11.9.99 and PHP 8.1 or later.
 
 ### Security updates
-Security fixes are free and published as security releases with an advisory: [GitHub Releases](https://github.com/OMNICOM-Digital/mcpserver-lite/releases) and [Security Advisories](https://github.com/OMNICOM-Digital/mcpserver-lite/security/advisories). The 1.x line is supported until at least 2031-11-02. Security policy and how to report a vulnerability: [SECURITY.md](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/SECURITY.md).
+Security fixes are free and published as security releases with an advisory: [GitHub Releases](https://github.com/OMNICOM-Digital/mcpserver-lite/releases) and [Security Advisories](https://github.com/OMNICOM-Digital/mcpserver-lite/security/advisories). The 1.x line is supported until at least 2031-12-18. Security policy and how to report a vulnerability: [SECURITY.md](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/SECURITY.md).
 
 ### Need write access?
 The full [MCP Server](https://github.com/OMNICOM-Digital/mcpserver) plugin adds write tools with a human-in-the-loop write confirmation, a language check and support.

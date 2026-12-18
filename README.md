@@ -5,7 +5,7 @@
 <h1 align="center">MCP Server Lite for GLPI</h1>
 
 <p align="center">
-  <a href="https://github.com/OMNICOM-Digital/mcpserver-lite/releases/latest"><img src="https://img.shields.io/badge/release-1.1.0-13A688" alt="Release 1.1.0" /></a>
+  <a href="https://github.com/OMNICOM-Digital/mcpserver-lite/releases/latest"><img src="https://img.shields.io/badge/release-1.1.1-13A688" alt="Release 1.1.1" /></a>
   <img src="https://img.shields.io/badge/license-GPLv3-13A688" alt="GPLv3 license" />
   <img src="https://img.shields.io/badge/GLPI-11.0.11--11.9-13A688" alt="GLPI 11.0.11-11.9" />
 </p>
@@ -63,7 +63,7 @@ The plugin source is in this repository (`setup.php`, `src/`, `front/`); it is t
 
 ## Security
 
-Security support is defined per release line: the 1.x line is supported until at least **2 November 2031**, five years from its latest release, and every new release extends it. Security fixes are free and published here as security releases with an advisory.
+Security support is defined per release line: the 1.x line is supported until at least **18 December 2031**, five years from its latest release, and every new release extends it. Security fixes are free and published here as security releases with an advisory.
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md) or e-mail security@omnicom.digital. Please do not open public issues for security problems.
 

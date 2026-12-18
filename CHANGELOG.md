@@ -4,14 +4,16 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 
 ## Support line and release convention
 
-- **Support line:** 1.x, security support until at least **2031-11-02** (five years from the latest release), extended with every new release. See [SECURITY.md](SECURITY.md).
+- **Support line:** 1.x, security support until at least **2031-12-18** (five years from the latest release), extended with every new release. See [SECURITY.md](SECURITY.md).
 - **Feature releases** (`1.x.0`): new tools and features within the existing permission model.
 - **Patch releases** (`1.x.y`): fixes only, no new features.
 - **Security releases:** a patch release that fixes a vulnerability, published as a GitHub Release with a Security Advisory.
 - **Tags** are the plain version number without a prefix (for example `1.1.0`), matching the version in `setup.php`.
 - Entries prefixed **Security:** fix a vulnerability or close a security gap.
 
-## 1.1.1 (unreleased)
+## 1.1.1
+
+Published 2026-12-18. Supported with security fixes until 2031-12-18.
 
 Security release: the authentication fixes of MCP Server for GLPI 1.9.0 and 1.10.0, which share this code. No new tools, no change to tool results.
 
