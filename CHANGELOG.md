@@ -11,8 +11,14 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 - **Tags** are the plain version number without a prefix (for example `1.1.0`), matching the version in `setup.php`.
 - Entries prefixed **Security:** fix a vulnerability or close a security gap.
 
-## Unreleased
+## 1.1.1 (unreleased)
 
+Security release: the authentication fixes of MCP Server for GLPI 1.9.0 and 1.10.0, which share this code. No new tools, no change to tool results.
+
+- **Security:** a user who is deactivated, moved to the trash or outside their validity dates in GLPI is refused at once with HTTP 401 (`invalid_token`), even with a valid OAuth token. Up to 1.1.0 such a user got an empty tool list and every call was refused with 403, but the AI client was never asked to sign in again
+- **Security:** OAuth tokens are removed when a user is deactivated, moved to the trash or purged. GLPI keeps them, and its refresh does not check the user. This affects every OAuth client of that user, not only AI clients
+- **Security:** the OAuth discovery document (`/.well-known/oauth-authorization-server`) is built from GLPI's configured URL (Setup > General > URL of the application), not from the request's `Host` header, and advertises only the `authorization_code` and `refresh_token` grants (no longer `password` and `client_credentials`). On a GLPI where the full MCP Server plugin is active too, either plugin may answer this address, so Lite now serves the same document as MCP Server 1.10.0
+- Upgrade: replace the plugin folder, then run **Update** for MCP Server Lite in Setup > Plugins (GLPI deactivates a plugin whose version changed until it is updated). No database change, no new tools: AI clients whose user is still active keep working without reconnecting
 - Plugin source code published in this repository
 - Author shown in Setup > Plugins is now OMNICOM
 - Documentation: step-by-step connection guides with screenshots for [Claude](docs/connect-claude.md) and [Microsoft Copilot Studio](docs/connect-copilot-studio.md), linked from the README

@@ -24,7 +24,7 @@ For the full toolset, the human-in-the-loop write confirmation and support, see 
 
 ## Features
 
-- **Read-only by construction:** the plugin contains no code that creates, updates or deletes GLPI data. No write tools, no database tables, no GLPI right, no admin page.
+- **Read-only by construction:** no tool creates, updates or deletes GLPI data. No write tools, no database tables, no GLPI right, no admin page. (The one exception is not a tool: when an administrator deactivates or deletes a user in GLPI, the plugin removes that user's OAuth tokens.)
 - **33 read-only tools:** tickets and ITIL categories (15), knowledge base (4), service catalog forms (2), projects (7), and users, groups, entities and session context (5)
 - **Each user's own rights:** every person signs in to GLPI through OAuth, and every call runs as that GLPI user, so normal profile and entity rights apply
 - **Self-Service aware:** Self-Service profiles see only the tools that fit them
