@@ -17,7 +17,7 @@
 
 use Glpi\Http\SessionManager;
 
-define('PLUGIN_MCPSERVERLITE_VERSION', '1.1.1');
+define('PLUGIN_MCPSERVERLITE_VERSION', '1.1.2');
 
 // GLPI 11.0.11 or newer — every verification pass was done against a live GLPI 11
 // instance (11.0/bugfixes for anything version-sensitive). GLPI 10 has not
