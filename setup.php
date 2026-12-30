@@ -17,16 +17,16 @@
 
 use Glpi\Http\SessionManager;
 
-define('PLUGIN_MCPSERVERLITE_VERSION', '1.1.2');
+define('PLUGIN_MCPSERVERLITE_VERSION', '1.2.0');
 
-// GLPI 11.0.11 or newer — every verification pass was done against a live GLPI 11
+// GLPI 11.0.11 or newer | every verification pass was done against a live GLPI 11
 // instance (11.0/bugfixes for anything version-sensitive). GLPI 10 has not
 // been tested; widen this range only after an actual test pass.
 define('PLUGIN_MCPSERVERLITE_MIN_GLPI', '11.0.11');
 define('PLUGIN_MCPSERVERLITE_MAX_GLPI', '11.9.99');
 
 /**
- * Init hook — REQUIRED.
+ * Init hook | REQUIRED.
  */
 function plugin_init_mcpserverlite()
 {
@@ -43,14 +43,14 @@ function plugin_init_mcpserverlite()
     // Trade-off, deliberately accepted: this only works while the plugin is
     // active. If the full "mcpserver" plugin is active on the same GLPI, it
     // answers the same path; whichever loads first responds. The document
-    // must therefore stay identical to the full plugin's (mcpserver 1.10.0
-    // setup.php); a Lite that still served the old one could answer in place
+    // must therefore stay identical to the full plugin's (MCP Server for
+    // GLPI 1.10.0 and later); a Lite that still served the old one could answer in place
     // of a fixed full plugin.
     // Do not "clean this up" without re-reading this comment: it is a
     // pragmatic workaround, not GLPI's documented approach to RFC 8414.
     $requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
     if ($requestPath === '/.well-known/oauth-authorization-server') {
-        // 1.1.1 (security, as mcpserver 1.10.0 F-05): built from GLPI's
+        // 1.1.1 (security): built from GLPI's
         // configured URL (Setup > General > URL of the application), not from
         // the Host header, so a forged Host cannot poison a cached discovery
         // document and a reverse proxy without HTTPS still gets the right
@@ -77,7 +77,7 @@ function plugin_init_mcpserverlite()
         exit;
     }
 
-    // 1.1.1 (security, as mcpserver 1.10.0 §C.3): GLPI core does not revoke
+    // 1.1.1 (security): GLPI core does not revoke
     // OAuth tokens when a user is deactivated or deleted, and its refresh
     // grant does not look at the user. The per-request check in
     // OAuthTokenAuth stops such a session; these hooks also remove the
@@ -120,11 +120,11 @@ function plugin_mcpserverlite_check_config($verbose = false)
 }
 
 /**
- * Runs early, before Symfony's Kernel dispatches to any controller —
+ * Runs early, before Symfony's Kernel dispatches to any controller |
  * required to exempt the endpoint from GLPI 11's token-less CSRF protection
  * (Glpi\Kernel\Listener\ControllerListener\CheckCsrfListener), which
  * otherwise 403s any POST missing a same-origin Sec-Fetch-Site/Origin
- * header — exactly what an external client like Claude sends (no browser,
+ * header | exactly what an external client like Claude sends (no browser,
  * no Origin).
  *
  * "Stateless" is also semantically correct here: the endpoint does not rely

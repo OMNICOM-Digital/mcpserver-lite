@@ -12,17 +12,17 @@ use KnowbaseItemCategory;
  * category lookup on Standard/central only).
  *
  * Listing/searching deliberately does NOT go through Search::getDatas()
- * the way TicketTools does — KnowbaseItem has its own, more elaborate
+ * the way TicketTools does | KnowbaseItem has its own, more elaborate
  * visibility model (an article's visibility is a set of rows in
  * Entity_KnowbaseItem / Group_KnowbaseItem / KnowbaseItem_Profile /
  * KnowbaseItem_User, not a single entities_id column), and GLPI ships a
  * ready-made helper for exactly this: KnowbaseItem::getVisibilityCriteria()
  * (verified against src/KnowbaseItem.php) already encodes "FAQ-only for
  * Self-Service interface, full KB for Standard, public FAQ for anonymous"
- * — reusing it means we inherit that logic instead of re-deriving it.
+ * | reusing it means we inherit that logic instead of re-deriving it.
  * It returns a LEFT JOIN + WHERE fragment meant to be merged into a
  * `$DB->request()` call, which is exactly how core's own
- * KnowbaseItem::showRecentPopular() consumes it — including its use of
+ * KnowbaseItem::showRecentPopular() consumes it | including its use of
  * `'DISTINCT' => true` rather than GROUP BY to collapse the duplicate
  * rows the LEFT JOINs produce (one KB item can match several
  * visibility rows at once), a pattern copied directly from there.
@@ -97,7 +97,7 @@ class KnowbaseTools
     }
 
     /**
-     * Finds category ids by name — meant to run *before*
+     * Finds category ids by name | meant to run *before*
      * createKnowbaseItem()/updateKnowbaseItem(): a person naming a
      * category ("put this under Networking") gives a name, not an id, so
      * the model needs a way to resolve one to the other. Matches on both
@@ -105,9 +105,8 @@ class KnowbaseTools
      * e.g. "Hardware > Printers") so a category nested under a
      * same-named parent elsewhere in the tree is still disambiguated.
      *
-     * Entity-restricted since 1.3.0 ( review
-     * finding 15): only categories in the caller's active entities, or
-     * recursive categories in an ancestor of them, are returned — the
+     * Entity-restricted since 1.3.0: only categories in the caller's active entities, or
+     * recursive categories in an ancestor of them, are returned | the
      * standard dropdown visibility rule, via DbUtils::
      * getEntitiesRestrictCriteria() (instantiated; it has no static form).
      * completename paths from other tenants' trees no longer leak.

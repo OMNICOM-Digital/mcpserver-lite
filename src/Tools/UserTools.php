@@ -12,11 +12,10 @@ use User;
 
 /**
  * Users and groups (read-only). listUsers() does NOT go through
- * Search::getDatas() — User's search-option ids weren't part of the
+ * Search::getDatas() | User's search-option ids weren't part of the
  * verified field-id set this plugin already relies on for tickets (see the
  * `field => 'name'` bug fixed in TicketTools::searchTickets()).
- * CommonDBTM::find() is used instead, and — since 1.3.0 (review
- * finding 9) — it is restricted explicitly to users
+ * CommonDBTM::find() is used instead, and | since 1.3.0, it is restricted explicitly to users
  * holding a profile in one of the caller's active entities, via
  * DbUtils::getEntitiesRestrictCriteria() on glpi_profiles_users (the same
  * restriction core's own user dropdown uses).
@@ -25,7 +24,7 @@ class UserTools
 {
     public static function listUsers(array $args): array
     {
-        // Predicate 1: the caller may view users at all (user READ — held by
+        // Predicate 1: the caller may view users at all (user READ | held by
         // every stock central profile, Observer and Read-Only included).
         if (!User::canView()) {
             throw new Exception('not allowed to list users (user read right required)', 403);
@@ -97,12 +96,12 @@ class UserTools
      * 1.5.0: resolve a group name to its id, so the person does not
      * have to look ids up in the UI.
      *
-     * Rights — decided with the person 2026-09-26: `group` READ required
+     * Rights | decided with the person 2026-09-26: `group` READ required
      * (Group::canView()), like glpi_list_users requires `user` READ, even
      * though core's ticket actor dropdown lists groups without it.
      *
      * Scope: groups of the active entities plus recursive groups of their
-     * ancestors — DbUtils::getEntitiesRestrictCriteria() with recursion,
+     * ancestors | DbUtils::getEntitiesRestrictCriteria() with recursion,
      * the same rule as glpi_search_itil_categories and core's dropdowns.
      * `role` filters on the flag core's actor dropdown uses for that role
      * (is_assign for "Assigned to", CommonITILObject.php). Members are

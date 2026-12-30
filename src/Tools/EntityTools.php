@@ -18,7 +18,7 @@ use User;
  * src/Session.php on 11.0/bugfixes: a plain in_array() on
  * $_SESSION['glpiactiveentities']). Ancestors are deliberately NOT included
  * (DbUtils::getEntitiesRestrictCriteria('glpi_entities', ..., true) would
- * add them — verified in src/DbUtils.php — but they are outside the
+ * add them | verified in src/DbUtils.php | but they are outside the
  * session's active scope).
  *
  * listEntities() needs no `entity` right: it returns what the GLPI
@@ -42,7 +42,7 @@ class EntityTools
     ];
 
     /**
-     * Rule 7: no active entities in the session means nothing is listed,
+     * No active entities in the session means nothing is listed,
      * never a fallback to "all entities".
      */
     private static function activeEntityIds(): array
@@ -85,7 +85,7 @@ class EntityTools
                 'parent_id'        => $id === 0 ? null : (int) $row['entities_id'],
                 'level'            => (int) $row['level'],
                 'is_active_entity' => $id === $activeEntity,
-                // Session::haveRecursiveAccessToEntity() — whether objects
+                // Session::haveRecursiveAccessToEntity() | whether objects
                 // created here may be made recursive (src/Session.php).
                 'recursive_access' => (bool) Session::haveRecursiveAccessToEntity($id),
             ];
@@ -156,11 +156,11 @@ class EntityTools
     /**
      * Who the MCP session is running as and in which entity scope. Reads
      * only the caller's own session. active_entity.is_recursive is
-     * Session::getIsActiveEntityRecursive(), the selection flag — a
+     * Session::getIsActiveEntityRecursive(), the selection flag | a
      * non-recursive profile assignment still limits the real scope, which
      * is why the note points to active_entity_ids (1.4.1, live test
      * 2026-09-26: Technician on Košice showed is_recursive=true with
-     * sub-entity 3 absent from active_entity_ids). Rule 7: without a logged-in user
+     * sub-entity 3 absent from active_entity_ids). Without a logged-in user
      * there is no context to report, so this fails instead of returning
      * defaults.
      */

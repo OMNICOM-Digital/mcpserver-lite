@@ -13,14 +13,14 @@ use Session;
 /**
  * Central registry of MCP tools exposed by this plugin. To add a tool:
  * implement a static method on one of the Tools\* classes and register it
- * below — front/mcp.php and the transport layer don't change.
+ * below | front/mcp.php and the transport layer don't change.
  *
  * Each tool definition carries an 'interfaces' key naming which GLPI
- * profile interface(s) can see/use it — verified against src/Profile.php
+ * profile interface(s) can see/use it | verified against src/Profile.php
  * / src/Session.php: a GLPI profile's `interface` field is either
- * 'central' (Standard interface — technicians, admins) or 'helpdesk'
+ * 'central' (Standard interface | technicians, admins) or 'helpdesk'
  * (Self-Service, the simplified interface end-users get). A tool with no
- * 'interfaces' key defaults to `[INTERFACE_CENTRAL]` — i.e. hidden from
+ * 'interfaces' key defaults to `[INTERFACE_CENTRAL]` | i.e. hidden from
  * Self-Service by default, since most admin and project tools here don't map to
  * anything a Self-Service profile can normally do in the GLPI UI either.
  * This is filtered in two places, not just one: toMcpList() (so the model
@@ -29,7 +29,7 @@ use Session;
  * tools/call, since nothing stops an MCP client from calling a tool name
  * directly without ever fetching tools/list first).
  *
- * This is a UX/steering filter, not the actual security boundary — GLPI's
+ * This is a UX/steering filter, not the actual security boundary | GLPI's
  * own can()/canCreate()/canUpdate() etc. (already used throughout
  * Tools\*) remain the real permission enforcement. A Self-Service user
  * who somehow reached a central-only tool would still be stopped by
@@ -94,7 +94,7 @@ class ToolRegistry
                 'handler' => [TicketTools::class, 'searchTickets'],
             ],
             'glpi_list_overdue_tickets' => [
-                'description' => 'Tickets whose SLA "time to resolve" has been exceeded and are not yet solved/closed.',
+                'description' => 'Tickets whose SLA "time to resolve" has been exceeded and are not yet solved/closed. Each has time_to_resolve, the date it was due; pending tickets are not listed (GLPI does not count them as overdue).',
                 // Central-only: an org-wide SLA/queue-management view, not
                 // something a Self-Service end-user acts on.
                 'input_schema' => [
@@ -114,7 +114,7 @@ class ToolRegistry
                 'handler' => [TicketTools::class, 'getTimeline'],
             ],
             'glpi_analyze_itil_ticket_type' => [
-                'description' => 'Gather everything needed to judge whether a ticket\'s ITIL type (Incident=1 vs Service Request=2) is set correctly: current type, subject, description, and the full followup+solution communication history in chronological order. Also returns the canonical ITIL definitions of both types, so the judgment is always anchored to the same reference. Read-only: it does not decide or change anything — state your assessment in text; if the type looks wrong, tell the user it has to be changed in GLPI itself. glpi_get_ticket only flags a New ticket for review (type_check_hint); call this tool when the user wants the type reviewed, for a ticket in any status. The response also includes current_category with its type flags; category_conflict=true means the current category is not allowed for the other type, so the category has to change together with the type (see glpi_analyze_itil_ticket_category).',
+                'description' => 'Gather everything needed to judge whether a ticket\'s ITIL type (Incident=1 vs Service Request=2) is set correctly: current type, subject, description, and the full followup+solution communication history in chronological order. Also returns the canonical ITIL definitions of both types, so the judgment is always anchored to the same reference. Read-only: it does not decide or change anything; state your assessment in text; if the type looks wrong, tell the user it has to be changed in GLPI itself. glpi_get_ticket only flags a New ticket for review (type_check_hint); call this tool when the user wants the type reviewed, for a ticket in any status. The response also includes current_category with its type flags; category_conflict=true means the current category is not allowed for the other type, so the category has to change together with the type (see glpi_analyze_itil_ticket_category).',
                 'interfaces'  => [self::INTERFACE_CENTRAL],
                 'input_schema' => [
                     'type' => 'object',
@@ -124,7 +124,7 @@ class ToolRegistry
                 'handler' => [TicketTools::class, 'analyzeItilTicketType'],
             ],
             'glpi_analyze_itil_ticket_category' => [
-                'description' => 'Gather everything needed to propose an ITIL category for a ticket: subject, description, the followup+solution communication history, current type and category, and the candidate categories valid for the ticket\'s type and entity (completename, code, comment, is_leaf). Also returns ITIL best-practice guidance for categorization. Read-only: it does not decide or change anything — propose 1 to 3 candidates plus the keep option in text; the category has to be changed in GLPI itself. Pass for_type to evaluate candidates for a type the ticket is about to be changed to.',
+                'description' => 'Gather everything needed to propose an ITIL category for a ticket: subject, description, the followup+solution communication history, current type and category, and the candidate categories valid for the ticket\'s type and entity (completename, code, comment, is_leaf). Also returns ITIL best-practice guidance for categorization. Read-only: it does not decide or change anything; propose 1 to 3 candidates plus the keep option in text; the category has to be changed in GLPI itself. Pass for_type to evaluate candidates for a type the ticket is about to be changed to.',
                 'interfaces'  => [self::INTERFACE_CENTRAL],
                 'input_schema' => [
                     'type' => 'object',
@@ -184,7 +184,7 @@ class ToolRegistry
                 'description' => 'List solutions proposed on a ticket.',
                 // Central-only by default. Some GLPI setups do let the
                 // requester see/approve a proposed solution from
-                // Self-Service — if that's the case here, add
+                // Self-Service | if that's the case here, add
                 // INTERFACE_HELPDESK to this tool too.
                 'input_schema' => [
                     'type' => 'object',
@@ -230,7 +230,7 @@ class ToolRegistry
             'glpi_list_users' => [
                 'description' => 'List GLPI users, optionally filtered by free-text on name/realname/firstname. Active users only unless include_inactive=true.',
                 // Central-only: user directory browsing is an admin/
-                // technician action (and see UserTools' own docblock — no
+                // technician action (and see UserTools' own docblock | no
                 // entity restriction is applied here either, another
                 // reason to keep this away from lower-trust callers).
                 'input_schema' => [
@@ -244,7 +244,7 @@ class ToolRegistry
                 'handler' => [UserTools::class, 'listUsers'],
             ],
             'glpi_search_groups' => [
-                'description' => 'Find GLPI group ids by name or full path (e.g. "IT > Helpdesk"). Returns groups visible in your active entities (including recursive groups of parent entities) with their is_assign / is_requester / is_watcher flags; members are not returned. Filter by role to get only groups usable in that ticket role — role "assign" gives the groups that can be assigned to tickets. Requires the group read right (Administration > Groups).',
+                'description' => 'Find GLPI group ids by name or full path (e.g. "IT > Helpdesk"). Returns groups visible in your active entities (including recursive groups of parent entities) with their is_assign / is_requester / is_watcher flags; members are not returned. Filter by role to get only groups usable in that ticket role; role "assign" gives the groups that can be assigned to tickets. Requires the group read right (Administration > Groups).',
                 // Central-only (default), read-only: no enable/disable
                 // switch, like every read tool.
                 'input_schema' => [
@@ -262,7 +262,7 @@ class ToolRegistry
                 'handler' => [UserTools::class, 'searchGroups'],
             ],
             'glpi_list_entities' => [
-                'description' => 'List the GLPI entities in your active entity scope — exactly the entities you can see in this session. Returns id, name, full path (completename), parent_id, level, whether it is the active entity, and whether you have recursive access there. Filter with text (matches name or full path, e.g. "Košice"). Use this to resolve an entity the person names into an entity_id.',
+                'description' => 'List the GLPI entities in your active entity scope; exactly the entities you can see in this session. Returns id, name, full path (completename), parent_id, level, whether it is the active entity, and whether you have recursive access there. Filter with text (matches name or full path, e.g. "Košice"). Use this to resolve an entity the person names into an entity_id.',
                 'interfaces'  => [self::INTERFACE_CENTRAL, self::INTERFACE_HELPDESK],
                 'input_schema' => [
                     'type' => 'object',
@@ -274,7 +274,7 @@ class ToolRegistry
                 'handler' => [EntityTools::class, 'listEntities'],
             ],
             'glpi_get_entity' => [
-                'description' => 'Get detail of one entity by id: full path, comment, address and contact fields, parent, and direct sub-entities in your scope. Requires the entity read right (Administration > Entities); without it the call is refused — use glpi_list_entities for names and ids.',
+                'description' => 'Get detail of one entity by id: full path, comment, address and contact fields, parent, and direct sub-entities in your scope. Requires the entity read right (Administration > Entities); without it the call is refused; use glpi_list_entities for names and ids.',
                 'interfaces'  => [self::INTERFACE_CENTRAL],
                 'input_schema' => [
                     'type' => 'object',
@@ -339,7 +339,7 @@ class ToolRegistry
                 'handler' => [KnowbaseTools::class, 'searchKnowbaseCategories'],
             ],
             'glpi_list_forms' => [
-                'description' => 'List GLPI Forms (service catalog) the caller is allowed to fill in, based on that form\'s own access-control policy (e.g. published to their profile/group). Available on both interfaces — whether a given form shows up depends entirely on the form\'s own publication settings, not on Standard vs Self-Service.',
+                'description' => 'List GLPI Forms (service catalog) the caller is allowed to fill in, based on that form\'s own access-control policy (e.g. published to their profile/group). Available on both interfaces; whether a given form shows up depends entirely on the form\'s own publication settings, not on Standard vs Self-Service.',
                 'interfaces'  => [self::INTERFACE_CENTRAL, self::INTERFACE_HELPDESK],
                 'input_schema' => [
                     'type' => 'object',
@@ -362,7 +362,7 @@ class ToolRegistry
                 'input_schema' => [
                     'type' => 'object',
                     'properties' => [
-                        'state_id' => ['type' => 'integer', 'description' => 'ProjectState id — use glpi_search_project_dropdowns to find it'],
+                        'state_id' => ['type' => 'integer', 'description' => 'ProjectState id; use glpi_search_project_dropdowns to find it'],
                         'start'    => ['type' => 'integer', 'default' => 0],
                         'limit'    => ['type' => 'integer', 'default' => 20, 'maximum' => 100],
                     ],
@@ -440,7 +440,7 @@ class ToolRegistry
 
     /**
      * Which GLPI interface(s) ('central' / 'helpdesk') a tool is exposed
-     * to. Missing key defaults to central-only — see class docblock.
+     * to. Missing key defaults to central-only | see class docblock.
      */
     private static function interfacesFor(string $name): array
     {
@@ -464,7 +464,7 @@ class ToolRegistry
     }
 
     /**
-     * Real, enforced check — front/mcp.php's tools/call handler calls this,
+     * Real, enforced check | front/mcp.php's tools/call handler calls this,
      * not just tools/list, since nothing stops an MCP client from calling a
      * tool name it never fetched from tools/list.
      */
@@ -482,7 +482,7 @@ class ToolRegistry
 
     /**
      * tools/list is filtered by the caller's own GLPI interface (Standard
-     * vs Self-Service — Session::getCurrentInterface()), so a Self-Service
+     * vs Self-Service | Session::getCurrentInterface()), so a Self-Service
      * session's AI client never even sees central-only tools.
      */
     public static function toMcpList(): array

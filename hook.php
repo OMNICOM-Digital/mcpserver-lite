@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Install / uninstall — intentionally empty. mcpserverlite is read-only and
+ * Install / uninstall | intentionally empty. mcpserverlite is read-only and
  * stores nothing: no tables, no GLPI right, no configuration. Activating
  * the plugin is all that is needed; deactivating or uninstalling leaves no
  * data behind.
@@ -18,7 +18,7 @@ function plugin_mcpserverlite_uninstall()
 }
 
 /**
- * 1.1.1 (security, as mcpserver 1.10.0 §C.3) | removes every OAuth token and
+ * 1.1.1 (security) | removes every OAuth token and
  * authorization code of a user who is no longer active (is_active = 0), was
  * moved to the trash (is_deleted = 1) or purged. Core keeps them: its refresh
  * grant does not consult the user, and nothing revokes tokens on

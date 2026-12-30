@@ -6,7 +6,7 @@
  * Stateless JSON-RPC 2.0 over HTTP: one request in, one response out
  * ("Streamable HTTP" MCP transport, no SSE streaming in this skeleton).
  *
- * Deliberately does not use GLPI's normal Html::header() page bootstrap —
+ * Deliberately does not use GLPI's normal Html::header() page bootstrap |
  * this behaves like a clean API endpoint, not an HTML page. Auth is done
  * entirely via OAuthTokenAuth against the Authorization header (OAuth is
  * the only supported auth path).
@@ -20,13 +20,11 @@
 use GlpiPlugin\Mcpserverlite\OAuthTokenAuth;
 use GlpiPlugin\Mcpserverlite\ToolRegistry;
 
-include(__DIR__ . '/../../../inc/includes.php');
-
 header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     // We don't support the optional GET-based SSE stream some Streamable
-    // HTTP clients probe for — 405 is the spec-correct way to say "POST
+    // HTTP clients probe for | 405 is the spec-correct way to say "POST
     // only", distinct from a malformed-JSON-RPC-body error.
     header('Allow: POST');
     http_response_code(405);
@@ -37,7 +35,7 @@ function mcp_error_response($id, int $code, string $message, string $authError =
 {
     if ($code === 401) {
         global $CFG_GLPI;
-        // 1.1.1 (as mcpserver 1.9.0): a token that is valid for an account
+        // 1.1.1: a token that is valid for an account
         // that may no longer sign in gets RFC 6750's invalid_token with one
         // fixed description (the reason itself is not disclosed).
         header('WWW-Authenticate: Bearer resource_metadata="' . $CFG_GLPI['url_base']
@@ -54,7 +52,7 @@ function mcp_error_response($id, int $code, string $message, string $authError =
 }
 
 /**
- * 1.1.2 (from MCP Server 1.11.0). Text of a handler's exception for the client.
+ * 1.1.2. Text of a handler's exception for the client.
  * GLPI throws database errors as RuntimeException with the whole SQL statement
  * in the message (DBmysql::doQuery(), 11.0/bugfixes); those are logged in
  * files/_log/mcpserverlite.log and replaced.
@@ -75,7 +73,7 @@ function mcp_public_message(Throwable $e, string $toolName): string
 $raw = file_get_contents('php://input');
 $req = json_decode($raw, true);
 
-// 1.1.2 (MCP Server 1.10.1 N-4): a non-string method is an invalid request,
+// 1.1.2: a non-string method is an invalid request,
 // not a TypeError (HTTP 500) in str_starts_with() below.
 if (!is_array($req) || !isset($req['method']) || !is_string($req['method'])) {
     mcp_error_response($req['id'] ?? null, 400, 'invalid_json_rpc_request');
@@ -85,7 +83,7 @@ $id     = $req['id'] ?? null;
 $method = $req['method'];
 $params = $req['params'] ?? [];
 
-// JSON-RPC notifications (no response expected/allowed) — most importantly
+// JSON-RPC notifications (no response expected/allowed) | most importantly
 // "notifications/initialized", which MCP clients send right after a
 // successful initialize handshake. Answering these with a JSON-RPC error
 // (our old default: branch did) can make a client treat the connection as
@@ -95,7 +93,7 @@ if (str_starts_with($method, 'notifications/')) {
     exit;
 }
 
-// OAuth is the only auth path — the incoming bearer must be a real GLPI
+// OAuth is the only auth path | the incoming bearer must be a real GLPI
 // OAuth access token, resolved to whichever GLPI user actually
 // authenticated (works for any number of people, no admin pre-mapping).
 try {
@@ -178,11 +176,9 @@ try {
 } catch (Throwable $e) {
     // PHP \Error subclasses (TypeError, ValueError, ...) are not
     // \Exceptions, so a handler hitting one used to escape this file as an
-    // uncaught fatal — the client saw a raw HTTP 500 / "server isn't
-    // responding" instead of an MCP tool error. Found with glpi_submit_form
-    // and an empty-string answer to an Item question (core's
-    // QuestionTypeItem::formatRawAnswer() indexes the answer as an array).
-    // The detail stays server-side (Rule 11: no internals to the caller); the
+    // uncaught fatal | the client saw a raw HTTP 500 / "server isn't
+    // responding" instead of an MCP tool error.
+    // The detail stays server-side (no internals to the caller); the
     // caller gets a clean tool error naming the tool. Details go to
     // files/_log/mcpserverlite.log, forced because it is always an unexpected fault.
     Toolbox::logInFile(
@@ -204,7 +200,7 @@ try {
             'content' => [[
                 'type' => 'text',
                 'text' => 'internal error while running ' . ($toolName ?? 'the tool')
-                    . ' — nothing was reported as written; check the arguments and the plugin log',
+                    . '; check the arguments and the plugin log',
             ]],
             'isError' => true,
         ],

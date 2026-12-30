@@ -12,17 +12,17 @@ use Session;
 
 /**
  * GLPI's native Forms module (Glpi\Form\*, the in-core successor to the
- * Formcreator plugin) — service-catalog-style forms that can be
+ * Formcreator plugin) | service-catalog-style forms that can be
  * "published" to specific profiles/groups/users and, on submission,
  * automatically create configured destination items (typically a
  * Ticket). Two read-only tools, usable from both GLPI interfaces: which
  * forms a given caller can even see is entirely governed by GLPI's own
  * access-control policies (see assertAnswerable() below), not by the
- * Standard/Self-Service split this plugin uses elsewhere — a form is
+ * Standard/Self-Service split this plugin uses elsewhere | a form is
  * either published to this person's profile or it isn't.
  *
  * Deliberately verified against the `11.0/bugfixes` branch specifically,
- * not `main` — this module already differs in places between GLPI 11 and
+ * not `main` | this module already differs in places between GLPI 11 and
  * the in-development GLPI 12 on `main` (see KnowbaseTools' own docblock
  * for the same lesson learned the hard way on KB categories).
  *
@@ -31,7 +31,7 @@ use Session;
  * answer shape and its own extra_data config), so this doesn't attempt
  * to hand-translate every type into a strict JSON Schema. Instead
  * glpi_get_form_schema() exposes each question's type name, mandatory
- * flag, and raw extra_data — enough for the calling model to describe the
+ * flag, and raw extra_data | enough for the calling model to describe the
  * form. Read-only: forms are not submitted through this plugin.
  */
 class FormTools
@@ -49,9 +49,9 @@ class FormTools
      * The real gate, not the interface split used elsewhere in this
      * plugin: FormAccessControlManager::canAnswerForm() (verified against
      * src/Glpi/Form/AccessControl/FormAccessControlManager.php) checks the
-     * form's own configured access-control policies — which can restrict
+     * form's own configured access-control policies | which can restrict
      * by profile_ids/group_ids/user_ids (AllowListConfig), by a direct
-     * link token, or allow unauthenticated access — and separately
+     * link token, or allow unauthenticated access | and separately
      * confirms the form is active and not deleted.
      */
     private static function assertAnswerable(Form $form): void

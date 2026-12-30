@@ -14,10 +14,9 @@ use Search;
 /**
  * Projects module: list/get/search/create/update projects, plus tasks,
  * team members, and costs. Verified against the `11.0/bugfixes` branch
- * specifically (per this project's standing rule — see
- * PROJECT-REFERENCE.md §7 / CHANGELOG 0.8.0): `glpi_projects` genuinely
+ * specifically: `glpi_projects` genuinely
  * has an `is_deleted` column (confirmed against
- * install/mysql/glpi-empty.sql), unlike `glpi_knowbaseitems` — the two
+ * install/mysql/glpi-empty.sql), unlike `glpi_knowbaseitems` | the two
  * shouldn't be assumed to match just because they're both GLPI tables.
  */
 class ProjectTools
@@ -82,7 +81,7 @@ class ProjectTools
     }
 
     /**
-     * Free-text search via the 'view' special search-option id — the
+     * Free-text search via the 'view' special search-option id | the
      * same mechanism GLPI's own top search box uses, and the fix already
      * verified for glpi_search_tickets (a literal field name like 'name'
      * is not a valid search-option id and is silently ignored).
@@ -103,7 +102,7 @@ class ProjectTools
      * fields + team + tasks in one call rather than requiring the model
      * to chain 3 separate tool calls. Team comes from Project::getTeam()
      * (populated via post_getFromDB() → ProjectTeam::getTeamFor(),
-     * verified against src/Project.php/src/ProjectTeam.php) — already
+     * verified against src/Project.php/src/ProjectTeam.php) | already
      * hydrated to id/name/realname/firstname/itemtype, not just raw ids.
      */
     public static function getProject(array $args): array
@@ -150,12 +149,12 @@ class ProjectTools
     }
 
     /**
-     * Same purpose as KnowbaseTools::searchKnowbaseCategories() — a
+     * Same purpose as KnowbaseTools::searchKnowbaseCategories() | a
      * person naming a state/type ("put this in Planning") gives a name,
      * not an id; resolve it before calling create/update. Both
      * ProjectState and ProjectType are plain CommonDropdown classes
      * (verified against src/ProjectState.php/src/ProjectType.php), so a
-     * simple CommonDBTM::find() is enough — same trade-off as
+     * simple CommonDBTM::find() is enough | same trade-off as
      * UserTools::listUsers() (no entity restriction; each is a small,
      * low-risk dropdown table).
      */

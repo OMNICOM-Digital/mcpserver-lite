@@ -29,7 +29,7 @@ use User;
 /**
  * Implements glpi_*_ticket* tools directly against GLPI's internal objects.
  * Assumes a valid GLPI session already exists (established by
- * OAuthTokenAuth in front/mcp.php before any tool handler runs) — that
+ * OAuthTokenAuth in front/mcp.php before any tool handler runs) | that
  * session's rights are what actually gates read access; this class
  * doesn't re-implement permission checks, it relies on CommonDBTM/Session
  * doing it as normal.
@@ -39,7 +39,7 @@ use User;
  * the child table's own itemtype/items_id (or tickets_id) columns instead
  * of Search::getDatas(). That's deliberate: these child objects don't carry
  * their own entity, and access is gated by assertTicketReadable() checking
- * rights on the *parent* ticket first — exactly what the GLPI UI does when
+ * rights on the *parent* ticket first | exactly what the GLPI UI does when
  * it shows a ticket's timeline. This differs from listTickets/searchTickets,
  * which query Ticket itself and therefore DO need Search::getDatas() for
  * its automatic entity/sub-entity restriction.
@@ -47,7 +47,7 @@ use User;
 class TicketTools
 {
     /**
-     * Runs a GLPI Search query and returns matching ticket ids only —
+     * Runs a GLPI Search query and returns matching ticket ids only |
      * Search::getDatas() automatically restricts to the caller's active
      * entities (and sub-entity rights), same as the regular GLPI UI. We
      * then hydrate each id via Ticket::getFromDB() for clean, consistent
@@ -73,19 +73,25 @@ class TicketTools
         return $ids;
     }
 
-    private static function hydrateSummary(int $id): ?array
+    private static function hydrateSummary(int $id, array $extraDates = []): ?array
     {
         $ticket = new Ticket();
         if (!$ticket->getFromDB($id)) {
             return null;
         }
-        return [
+        $row = [
             'id'       => (int) $ticket->fields['id'],
             'name'     => $ticket->fields['name'],
             'status'   => (int) $ticket->fields['status'],
             'priority' => (int) $ticket->fields['priority'],
             'date'     => $ticket->fields['date'],
         ];
+        // 1.2.0: extra date columns for one list (an empty value is null).
+        foreach ($extraDates as $column) {
+            $value = $ticket->fields[$column] ?? null;
+            $row[$column] = is_string($value) && $value !== '' ? $value : null;
+        }
+        return $row;
     }
 
     /**
@@ -126,7 +132,7 @@ class TicketTools
      * Deliberately over-fetches on purpose: whenever an AI client asks for
      * ticket detail, it invariably also wants to know who's involved (with
      * name + contact, not just an internal user id) and what already
-     * happened (the timeline) — asking the model to chain
+     * happened (the timeline) | asking the model to chain
      * get_ticket → get_user (×N for every requester/observer/technician) →
      * get_ticket_timeline itself is unreliable (the model may fetch only
      * some of them, or in the wrong order), so that composition is done
@@ -150,14 +156,14 @@ class TicketTools
             'timeline'              => self::timeline($ticket),
         ];
 
-        // A ticket still in "New" hasn't been triaged yet — this is exactly
+        // A ticket still in "New" hasn't been triaged yet | this is exactly
         // the point in the process where Incident-vs-Service-Request should
         // be decided, so the same payload glpi_analyze_itil_ticket_type
         // returns is folded in here too, in one round trip, rather than
         // relying on the model to separately think of calling that tool.
         //
         // Both hints are central-only: their instructions point to
-        // glpi_analyze_itil_ticket_* — central-only — and classifying a
+        // glpi_analyze_itil_ticket_* | central-only | and classifying a
         // ticket is a technician action.
         // Until 1.4.1 the type hint was also returned to Self-Service
         // (live test 2026-09-26, ticket #261), steering the model toward
@@ -179,7 +185,7 @@ class TicketTools
             $result['type_check_hint'] = self::typeCheckHint($ticket);
 
             // 1.4.0: lightweight category hint, only when there is
-            // something to fix — the full candidate list stays in
+            // something to fix | the full candidate list stays in
             // glpi_analyze_itil_ticket_category (too large to fold in).
             $categoryHint = self::categoryCheckHint($ticket);
             if ($categoryHint !== null) {
@@ -191,14 +197,14 @@ class TicketTools
     }
 
     /**
-     * 1.4.4: the ticket's entity by name, not just entities_id — a bare id
+     * 1.4.4: the ticket's entity by name, not just entities_id | a bare id
      * gave the model nothing to show (person's report, ticket #244).
      *
      * No `entity` right needed: Ticket::can($id, READ) in
      * assertTicketReadable() already requires access to the ticket's
      * entity, and the ticket form shows the same completename to the same
-     * user. Only id / name / completename — configuration stays behind
-     * glpi_get_entity and its `entity` READ right (Rule 4).
+     * user. Only id / name / completename | configuration stays behind
+     * glpi_get_entity and its `entity` READ right.
      */
     private static function ticketEntityBlock(int $entityId): ?array
     {
@@ -218,7 +224,7 @@ class TicketTools
      * Resolves a ticket's actors into name+contact detail, split by role.
      * Requester/observer/assigned-technician are rows in glpi_tickets_users
      * (Ticket_User, a CommonITILActor with type REQUESTER=1/ASSIGN=2/
-     * OBSERVER=3 — verified against src/CommonITILActor.php); an assigned
+     * OBSERVER=3 | verified against src/CommonITILActor.php); an assigned
      * *group* is a separate row in glpi_groups_tickets (Group_Ticket), not
      * a Ticket_User row, so it's fetched and returned separately rather
      * than folded into assigned_technicians.
@@ -271,7 +277,7 @@ class TicketTools
     /**
      * Contact detail for one actor. Email deliberately goes through
      * User::getDefaultEmail() (→ UserEmail::getDefaultForUser()) rather
-     * than a plain 'email' field — GLPI stores addresses in their own
+     * than a plain 'email' field | GLPI stores addresses in their own
      * glpi_useremails table, a user row has no 'email' column at all
      * (verified against src/User.php).
      */
@@ -302,7 +308,7 @@ class TicketTools
             // (the same one front/search.php uses for the top "globalsearch" box):
             // it expands the WHERE across every displayed column (name, content, ...)
             // instead of a single field. A plain field name like 'name' is NOT a
-            // valid search option id — Search's SQLProvider::getWhereCriteria()
+            // valid search option id | Search's SQLProvider::getWhereCriteria()
             // does `if (!isset($searchopt[$ID]['table'])) { return []; }`, so an
             // unrecognized id silently contributes nothing to the query, which is
             // why this filter previously had no effect at all.
@@ -335,7 +341,7 @@ class TicketTools
      * Tickets whose SLA "time to resolve" has been exceeded and that aren't
      * already solved/closed. Uses search option id 82 ("Time to resolve
      * exceeded", a ready-made boolean computed by GLPI itself from
-     * time_to_resolve/solvedate — see CommonITILObject::rawSearchOptions()),
+     * time_to_resolve/solvedate | see CommonITILObject::rawSearchOptions()),
      * rather than hand-rolling a `time_to_resolve < NOW()` comparison, so we
      * inherit GLPI's own definition of "late" (incl. its SLA/OLA edge cases)
      * instead of re-deriving it and risking drift.
@@ -344,21 +350,29 @@ class TicketTools
     {
         $criteria = [
             ['link' => 'AND', 'field' => 82, 'searchtype' => 'equals', 'value' => 1],
-            ['link' => 'AND', 'field' => 12, 'searchtype' => 'notequals', 'value' => 5], // Solved
-            ['link' => 'AND', 'field' => 12, 'searchtype' => 'notequals', 'value' => 6], // Closed
+            // 1.2.0: the status search option (field 12) allows only 'equals'
+            // (CommonITILObject::rawSearchOptions(), 11.0/bugfixes), so the old
+            // two "not solved / not closed" criteria asked for both statuses at
+            // once and nothing was ever returned. 'notold' is core's own
+            // "not solved" value: every status except solved and closed
+            // (SQLProvider, getNotSolvedStatusArray()).
+            ['link' => 'AND', 'field' => 12, 'searchtype' => 'equals', 'value' => 'notold'],
         ];
 
         $ids = self::findTicketIds($criteria, 0, min((int) ($args['limit'] ?? 20), 100));
 
-        return array_values(array_filter(array_map([self::class, 'hydrateSummary'], $ids)));
+        // 1.2.0: with the due date, so the caller can say how late a ticket is.
+        return array_values(array_filter(array_map(
+            static fn(int $id): ?array => self::hydrateSummary($id, ['time_to_resolve']),
+            $ids
+        )));
     }
 
     /**
      * Rows of one timeline item class, exactly as the GLPI UI would show
-     * them to this session. Security review finding 1 (fixed in
-     * 1.3.0): getFollowups()/getTasks()/
+     * them to this session. Since 1.3.0: getFollowups()/getTasks()/
      * communicationExcerpt() used to find() the child tables directly and
-     * never filtered is_private, while getTicket() — correctly — went
+     * never filtered is_private, while getTicket() | correctly | went
      * through getTimelineItems(). All four now share this one path.
      *
      * Predicate enforced (it is core's, not re-implemented here):
@@ -367,7 +381,7 @@ class TicketTools
      * users_id = me` (the users_id branch only on the central interface)
      * unless the session holds followup SEEPRIVATE, restricts tasks the
      * same way on SEEPRIVATE / own / assigned-tech / SEEPRIVATEGROUPS, and
-     * then re-checks canViewItem() per row — verified against
+     * then re-checks canViewItem() per row | verified against
      * src/CommonITILObject.php on 11.0/bugfixes.
      *
      * Output shape: each element is the timeline's 'item' array, i.e. the
@@ -413,7 +427,7 @@ class TicketTools
         $ticketId = (int) $args['ticket_id'];
         $ticket   = self::assertTicketReadable($ticketId);
 
-        // Finding 1: private tasks — see visibleTimelineRows().
+        // Private tasks: see visibleTimelineRows().
         return self::visibleTimelineRows($ticket, TicketTask::class);
     }
 
@@ -433,7 +447,7 @@ class TicketTools
     {
         $ticketId = (int) $args['ticket_id'];
         self::assertTicketReadable($ticketId);
-        // 1.1.2 (MCP Server 1.10.1 N-1): GLPI shows approvals only to a
+        // 1.1.2: GLPI shows approvals only to a
         // profile with a right on them (the timeline checks
         // $validation_class::canView(), 11.0/bugfixes): a create, validate or
         // purge right on ticketvalidation. Stock Self-Service has none.
@@ -489,10 +503,10 @@ class TicketTools
 
     /**
      * Core's rights-filtered timeline without the raw PHP `object` of each
-     * entry (1.1.2, from MCP Server 1.11.0). Every document entry carries the
+     * entry (1.1.2). Every document entry carries the
      * same Document instance, so its `object` shows whichever document core
      * loaded last. What the entry is about is in `item`; a document's storage
-     * path and checksum are left out of it (Rule 11: no internals to the
+     * path and checksum are left out of it (no internals to the
      * caller).
      *
      * @return array<mixed>
@@ -515,7 +529,7 @@ class TicketTools
     }
 
     /**
-     * Deliberately does NOT classify the ticket itself — GLPI/PHP has no
+     * Deliberately does NOT classify the ticket itself | GLPI/PHP has no
      * NLP capability, and a hardcoded keyword classifier would be brittle
      * and quickly stale. Instead this composes the same "over-fetch"
      * pattern as getTicket(): subject, description and the full
@@ -544,21 +558,19 @@ class TicketTools
 
     /**
      * Shared by analyzeItilTicketType() (standalone, any status) and
-     * getTicket() (auto-folded in only while status is New, §ticket
-     * lifecycle — see the comment there). Kept as one copy so the ITIL
+     * getTicket() (auto-folded in only while status is New, see the
+     * comment there). Kept as one copy so the ITIL
      * definitions never drift between the two call sites.
      *
      * 1.2.2: added `decision_choices`, a ready-made structured pair the
      * calling model can render directly instead of composing its own
-     * two-way-choice wording from prose — structured fields tend to be
+     * two-way-choice wording from prose | structured fields tend to be
      * followed more reliably than natural-language instructions alone.
      * `instruction` was also reworded to front-load and repeat the
      * "offer a choice, don't just describe it" directive, since models
      * weight the first and last sentence of a field more heavily than
-     * ones buried in the middle. Neither change forces client-side UI —
-     * MCP has no way to guarantee a specific rendering (see
-     * PROJECT-REFERENCE.md §3c's 1.2.2 note on why a true client-request
-     * elicitation was not pursued this release) — this only makes it
+     * ones buried in the middle. Neither change forces client-side UI |
+     * MCP has no way to guarantee a specific rendering; this only makes it
      * easier and more likely for a model to comply, for every AI client,
      * not just an account with a saved personal preference.
      *
@@ -575,7 +587,7 @@ class TicketTools
 
         // 1.4.0: category flags. A category is not necessarily valid for
         // both types (ITILCategory is_incident / is_request), and GLPI does
-        // NOT enforce that on save — Ticket::isCategoryValid() is only
+        // NOT enforce that on save | Ticket::isCategoryValid() is only
         // called from Ticket::showForm(), which silently blanks an invalid
         // category the next time the form is opened (verified against
         // src/Ticket.php on 11.0/bugfixes). Changing only the type can
@@ -594,7 +606,7 @@ class TicketTools
                     . 'that has not yet affected service is also an incident (e.g. failure '
                     . 'of one disk from a mirror set).',
                 'service_request' => 'A formal request from a user for something to be '
-                    . 'provided — e.g. a request for information or advice, a password '
+                    . 'provided; e.g. a request for information or advice, a password '
                     . 'reset, or a new workstation setup.',
             ],
             'other_type'         => $otherType,
@@ -606,17 +618,16 @@ class TicketTools
                 . 'say which type fits better and why. This server is read-only: tell the user the type '
                 . 'has to be changed in GLPI itself (on the ticket form). If category_conflict is true, '
                 . 'the current category is not allowed for the other type, so the category has to change '
-                . 'together with the type — call glpi_analyze_itil_ticket_category with for_type set to '
+                . 'together with the type; call glpi_analyze_itil_ticket_category with for_type set to '
                 . 'the other type to review candidate categories.',
         ];
     }
 
     /**
-     * 1.4.3: the type hint glpi_get_ticket folds in for a New ticket — a
+     * 1.4.3: the type hint glpi_get_ticket folds in for a New ticket | a
      * flag and a pointer, deliberately without itil_reference or
      * decision_choices. Same shape as categoryCheckHint(): the full
-     * analysis and the choice live in the analyze tool. Rule (see
-     * PROJECT-REFERENCE.md §3c): a hint inside a composite read must not
+     * analysis and the choice live in the analyze tool. Rule: a hint inside a composite read must not
      * carry a ready-made choice, because a model renders it at once and a
      * turn-ending choice tool then swallows the answer the person asked for.
      */
@@ -644,7 +655,7 @@ class TicketTools
 
     /**
      * Chronological followups + solutions content, for analyzeItilTicketType()
-     * — the same rows getFollowups()/getSolutions() expose individually,
+     * | the same rows getFollowups()/getSolutions() expose individually,
      * merged and sorted here since the analysis needs them as one ordered
      * conversation, not two separate lists.
      */
@@ -652,7 +663,7 @@ class TicketTools
     {
         $entries = [];
 
-        // Finding 1: through the same rights-filtered timeline as
+        // Through the same rights-filtered timeline as
         // getFollowups(), so a caller without SEEPRIVATE no longer gets
         // private followup content folded into the analysis payload.
         foreach (self::visibleTimelineRows($ticket, ITILFollowup::class) as $row) {
@@ -771,7 +782,7 @@ class TicketTools
             'reason'           => $reason,
             'current_category' => $category,
             'suggested_tool'   => 'glpi_analyze_itil_ticket_category',
-            // 1.4.3: passive, like typeCheckHint() — mention, don't act.
+            // 1.4.3: passive, like typeCheckHint() | mention, don't act.
             // 1.4.0-1.4.2 said "call glpi_analyze_itil_ticket_category and
             // offer the user a choice", which in glpi_get_ticket can also
             // end the turn on a choice card before the details are shown.
@@ -787,9 +798,9 @@ class TicketTools
     }
 
     /**
-     * Resolves an ITIL category the person names to its id — the ITIL
+     * Resolves an ITIL category the person names to its id | the ITIL
      * counterpart of KnowbaseTools::searchKnowbaseCategories(), same
-     * pattern and same entity rule (finding 15 / Rule 4): CommonDBTM::find()
+     * pattern and same entity rule: CommonDBTM::find()
      * restricted by DbUtils::getEntitiesRestrictCriteria() with recursion,
      * i.e. categories of the active entities plus recursive categories of
      * their ancestors (src/DbUtils.php on 11.0/bugfixes).
@@ -847,14 +858,14 @@ class TicketTools
     }
 
     /**
-     * Full detail of one ITIL category — the equivalent of Setup >
+     * Full detail of one ITIL category | the equivalent of Setup >
      * Dropdowns > ITIL categories > (item), so it requires
      * ITILCategory::can($id, READ): `itilcategory` READ right
      * (ITILCategory::$rightname) plus the dropdown's entity visibility
      * (CommonDBTM::canViewItem()). Decided in 1.4.0 design: whole detail
      * behind the right, no partial view.
      *
-     * Referenced objects (Rule 5): the responsible user/group, KB category
+     * Referenced objects: the responsible user/group, KB category
      * and templates are configuration values of this category, shown on
      * the same form the right grants; only id/name are returned for them.
      */
@@ -942,20 +953,20 @@ class TicketTools
     }
 
     /**
-     * Everything needed to propose an ITIL category for a ticket — the
+     * Everything needed to propose an ITIL category for a ticket | the
      * category counterpart of analyzeItilTicketType(), same output shape
      * (itil_reference / decision_choices / instruction). Decides and
      * changes nothing itself.
      *
      * Rights: assertTicketReadable() on the ticket; communication goes
      * through communicationExcerpt() and so through the rights-filtered
-     * timeline (finding 1). Candidates are the categories valid for the
-     * TICKET's entity, not the session's active entities — the same rule
+     * timeline. Candidates are the categories valid for the
+     * TICKET's entity, not the session's active entities | the same rule
      * Ticket::isCategoryValid() applies (own entity, or a recursive
      * category of an ancestor): getEntitiesRestrictCriteria() with the
      * ticket's entities_id as value and recursion on (src/DbUtils.php).
-     * Only name/code/comment/flags are returned — what the ticket form's
-     * category dropdown shows — so no itilcategory right is required.
+     * Only name/code/comment/flags are returned | what the ticket form's
+     * category dropdown shows | so no itilcategory right is required.
      *
      * for_type lets the model evaluate candidates for a type the ticket
      * is about to be changed to (see itilTypeCheckPayload()'s
@@ -986,7 +997,7 @@ class TicketTools
         // must count as a leaf. 1.4.1 fix: 1.4.0 counted every child,
         // which (live test 2026-09-26, ticket #260 in OMNICOM > Košice)
         // marked "Sietove sluzby" non-leaf because of two non-recursive
-        // root sub-categories that ticket could never use — steering the
+        // root sub-categories that ticket could never use | steering the
         // model away from the best usable category, and revealing that
         // hidden sub-categories exist.
         $parentsWithChildren = [];

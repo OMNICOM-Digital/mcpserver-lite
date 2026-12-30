@@ -12,19 +12,19 @@ use User;
 
 /**
  * Per-user auth via GLPI's own built-in OAuth2 authorization server
- * (Glpi\OAuth\Server, league/oauth2-server under the hood) — the same
+ * (Glpi\OAuth\Server, league/oauth2-server under the hood) | the same
  * mechanism GLPI's own v2 API uses. Each AI-client user does a normal
  * OAuth authorization-code flow against GLPI's own
  * /api.php/v2/authorize + /api.php/v2/token endpoints and logs in as
- * THEMSELVES in their browser — no admin has to pre-issue or map a token
+ * THEMSELVES in their browser | no admin has to pre-issue or map a token
  * per person. This is what makes the connector "universal" instead of
- * tied to one shared service account. (Compare the removed ClientAuth —
+ * tied to one shared service account. (Compare the removed ClientAuth |
  * static bearer-token auth for e.g. a background integration that isn't
- * "a person using Claude" — planned to come back in a later version.)
+ * "a person using Claude" | planned to come back in a later version.)
  *
  * Verified 2026-09 directly against glpi-project/glpi core:
  *   - src/Glpi/OAuth/Server.php            (grant types, validateAccessToken())
- *   - src/Glpi/Api/HL/Router.php            (startTemporarySession() — the
+ *   - src/Glpi/Api/HL/Router.php            (startTemporarySession() | the
  *     exact validate -> Auth -> Session::init() sequence mirrored below)
  *   - src/Glpi/Controller/ApiController.php (how a Glpi\Http\Request is
  *     built from raw PHP superglobals: method + getallheaders() + raw body)
@@ -37,7 +37,7 @@ use User;
 class OAuthTokenAuth
 {
     /**
-     * @throws Exception on any auth failure — front/mcp.php turns this
+     * @throws Exception on any auth failure | front/mcp.php turns this
      *                    into a JSON-RPC error response.
      */
     public static function authenticate(): void
@@ -59,13 +59,13 @@ class OAuthTokenAuth
             throw new Exception('oauth_token_has_no_user', 401);
         }
 
-        // Require the 'api' scope — the same default GLPI's own v2 API
+        // Require the 'api' scope | the same default GLPI's own v2 API
         // expects for general endpoints (see OAuthRequestMiddleware).
         if (!in_array('api', $result['scopes'] ?? [], true)) {
             throw new Exception('oauth_token_missing_api_scope', 403);
         }
 
-        // 1.1.1 (security, as mcpserver 1.9.0 F-03): never start a session
+        // 1.1.1 (security): never start a session
         // for a user who no longer exists or may no longer log in. A valid
         // access token (or a long-lived refresh token) must not outlive
         // deactivation of the account in GLPI. Same conditions as an
