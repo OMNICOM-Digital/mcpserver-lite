@@ -13,7 +13,7 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 
 ## 1.2.0
 
-Unreleased.
+Published 2026-12-30. Supported with security fixes until 2031-12-30.
 
 - **Fixed:** `glpi_list_overdue_tickets` always returned an empty list, so an AI assistant answered that no ticket was overdue. GLPI's search allows only "is" for the ticket status, so the two "is not solved / is not closed" criteria were read as "is solved and is closed". The tool now uses GLPI's own "not solved" status value. Affected since 1.0
 - `glpi_list_overdue_tickets` returns `time_to_resolve`, the date each ticket was due, so an AI assistant can say how late it is. Pending tickets are not listed, as in GLPI
