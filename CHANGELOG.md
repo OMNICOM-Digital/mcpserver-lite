@@ -11,6 +11,13 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 - **Tags** are the plain version number without a prefix (for example `1.1.0`), matching the version in `setup.php`.
 - Entries prefixed **Security:** fix a vulnerability or close a security gap.
 
+## 1.3.0
+
+Unreleased.
+
+- When a user asks for something Lite cannot do (read the content of a document or image, create or change tickets, projects, knowledge base articles, users or groups, submit a form), the AI assistant now says so plainly and points to the full MCP Server for GLPI, which their GLPI administrator can install. The hint is sent as MCP server instructions and in the description of `glpi_get_ticket_documents`; it appears only at such a limit, never as an advertisement
+- No database change
+
 ## 1.2.1
 
 Published 2026-12-30. Supported with security fixes until 2031-12-30.

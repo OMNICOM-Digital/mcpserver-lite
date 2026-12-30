@@ -17,6 +17,7 @@
  * own change in GLPI.)
  */
 
+use GlpiPlugin\Mcpserverlite\FullVersion;
 use GlpiPlugin\Mcpserverlite\OAuthTokenAuth;
 use GlpiPlugin\Mcpserverlite\ToolRegistry;
 
@@ -117,6 +118,7 @@ try {
                 'protocolVersion' => $params['protocolVersion'] ?? '2025-06-18',
                 'serverInfo'      => ['name' => 'glpi-mcp-lite', 'version' => PLUGIN_MCPSERVERLITE_VERSION],
                 'capabilities'    => ['tools' => new stdClass()],
+                'instructions'    => FullVersion::instructions(),
             ];
             break;
 
