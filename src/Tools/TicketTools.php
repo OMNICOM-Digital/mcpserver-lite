@@ -145,10 +145,11 @@ class TicketTools
         $id     = (int) $args['id'];
         $ticket = self::assertTicketReadable($id);
 
-        $actors = self::resolveActors($id);
+        $entityId = (int) $ticket->fields['entities_id'];
+        $actors   = self::resolveActors($id, $entityId);
 
         $result = [
-            'ticket'                => $ticket->fields,
+            'ticket'                => self::hideAgentIds($ticket->fields, $entityId),
             'entity'                => self::ticketEntityBlock((int) $ticket->fields['entities_id']),
             'requesters'            => $actors['requesters'],
             'observers'             => $actors['observers'],
@@ -230,7 +231,7 @@ class TicketTools
      * a Ticket_User row, so it's fetched and returned separately rather
      * than folded into assigned_technicians.
      */
-    private static function resolveActors(int $ticketId): array
+    private static function resolveActors(int $ticketId, int $entityId): array
     {
         $result = [
             'requesters'           => [],
@@ -253,7 +254,7 @@ class TicketTools
                     $result['observers'][] = $detail;
                     break;
                 case CommonITILActor::ASSIGN:
-                    $result['assigned_technicians'][] = $detail;
+                    $result['assigned_technicians'][] = self::anonymizedAgent((int) $row['users_id'], $entityId) ?? $detail;
                     break;
             }
         }
@@ -263,6 +264,11 @@ class TicketTools
             'type'       => CommonITILActor::ASSIGN,
         ]);
         foreach ($groupTickets as $row) {
+            $anonymized = self::isHelpdesk() ? Group::getAnonymizedName($entityId) : null;
+            if ($anonymized !== null) {
+                $result['assigned_groups'][] = ['id' => null, 'name' => $anonymized];
+                continue;
+            }
             $group = new Group();
             if ($group->getFromDB((int) $row['groups_id'])) {
                 $result['assigned_groups'][] = [
@@ -273,6 +279,53 @@ class TicketTools
         }
 
         return $result;
+    }
+
+    private static function isHelpdesk(): bool
+    {
+        return Session::getCurrentInterface() === 'helpdesk';
+    }
+
+    /**
+     * GLPI's "Anonymize support agents" entity setting, as GLPI's own
+     * Self-Service pages apply it (CommonITILObject, DbUtils::getUserName()):
+     * on the helpdesk interface another user's name is replaced by the
+     * anonymized name, and nothing else about them is shown. Returns null
+     * when the setting is off or the user is the caller.
+     *
+     * @return array<string, mixed>|null
+     */
+    private static function anonymizedAgent(int $userId, int $entityId): ?array
+    {
+        if (!$userId || !self::isHelpdesk() || $userId === (int) Session::getLoginUserID()) {
+            return null;
+        }
+        $name = User::getAnonymizedNameForUser($userId, $entityId);
+        if ($name === null) {
+            return null;
+        }
+        return ['id' => null, 'name' => $name, 'realname' => null, 'firstname' => null, 'email' => null];
+    }
+
+    /**
+     * Same setting for the user ids in raw GLPI rows (ticket, followups,
+     * tasks, timeline): an id of another user whose name GLPI would
+     * anonymize is replaced by 0, so it cannot be looked up.
+     *
+     * @param array<string, mixed> $row
+     * @return array<string, mixed>
+     */
+    private static function hideAgentIds(array $row, int $entityId): array
+    {
+        if (!self::isHelpdesk()) {
+            return $row;
+        }
+        foreach (['users_id', 'users_id_editor', 'users_id_tech', 'users_id_validate', 'users_id_lastupdater', 'users_id_recipient'] as $key) {
+            if (isset($row[$key]) && self::anonymizedAgent((int) $row[$key], $entityId) !== null) {
+                $row[$key] = 0;
+            }
+        }
+        return $row;
     }
 
     /**
@@ -404,7 +457,7 @@ class TicketTools
         ]);
         foreach ($timeline as $entry) {
             if (($entry['type'] ?? null) === $itemClass && isset($entry['item'])) {
-                $rows[] = $entry['item'];
+                $rows[] = self::hideAgentIds($entry['item'], (int) $ticket->fields['entities_id']);
             }
         }
         usort(
@@ -521,14 +574,21 @@ class TicketTools
     private static function timeline(Ticket $ticket): array
     {
         $timeline = $ticket->getTimelineItems();
+        $entityId = (int) $ticket->fields['entities_id'];
         foreach ($timeline as &$entry) {
             unset($entry['object']);
+            if (isset($entry['item']) && is_array($entry['item'])) {
+                $entry['item'] = self::hideAgentIds($entry['item'], $entityId);
+            }
             if (($entry['type'] ?? null) === Document_Item::class) {
                 unset($entry['item']['filepath'], $entry['item']['sha1sum']);
             }
             foreach ($entry['documents'] ?? [] as $key => $document) {
                 unset($entry['documents'][$key]['object']);
                 unset($entry['documents'][$key]['item']['filepath'], $entry['documents'][$key]['item']['sha1sum']);
+                if (isset($entry['documents'][$key]['item']) && is_array($entry['documents'][$key]['item'])) {
+                    $entry['documents'][$key]['item'] = self::hideAgentIds($entry['documents'][$key]['item'], $entityId);
+                }
             }
         }
         unset($entry);
