@@ -20,6 +20,7 @@
 use GlpiPlugin\Mcpserverlite\FullVersion;
 use GlpiPlugin\Mcpserverlite\OAuthTokenAuth;
 use GlpiPlugin\Mcpserverlite\ToolRegistry;
+use GlpiPlugin\Mcpserverlite\Tools\TicketTools;
 
 header('Content-Type: application/json');
 
@@ -155,6 +156,14 @@ try {
                 ],
                 'isError' => false,
             ];
+            // 1.3.1: a ticket with attachments gets a second text block, the
+            // notice that Lite cannot read them (see FullVersion).
+            if (in_array($toolName, TicketTools::ATTACHMENT_NOTICE_TOOLS, true)) {
+                $notice = TicketTools::attachmentNoticeFor((int) ($toolArgs['id'] ?? $toolArgs['ticket_id'] ?? 0));
+                if ($notice !== null) {
+                    $result['content'][] = ['type' => 'text', 'text' => $notice];
+                }
+            }
             break;
 
         default:

@@ -209,7 +209,7 @@ class TicketTools
             }
         }
 
-        return self::withAttachmentNotice($result, $ticket);
+        return $result;
     }
 
     /**
@@ -570,6 +570,22 @@ class TicketTools
                 ];
             }
         };
+        // Every document linked to the ticket or its followups, tasks,
+        // solutions and approvals that the caller may see, including images
+        // pasted into the text (not shown in the timeline's document list).
+        $privacy = method_exists(Document_Item::class, 'getPrivacyRestrictionCriteria')
+            ? Document_Item::getPrivacyRestrictionCriteria()
+            : [];
+        $kinds = ['Ticket' => 'ticket', 'ITILFollowup' => 'followup', 'TicketTask' => 'task',
+            'ITILSolution' => 'solution', 'TicketValidation' => 'approval'];
+        $links = (new Document_Item())->find([$ticket->getAssociatedDocumentsCriteria(), ...$privacy]);
+        foreach ($links as $link) {
+            $doc = new Document();
+            if (!isset($out[(int) $link['documents_id']]) && $doc->getFromDB((int) $link['documents_id'])) {
+                $add($doc->fields, $kinds[$link['itemtype']] ?? strtolower((string) $link['itemtype']));
+                $out[(int) $link['documents_id']]['inline'] = (int) ($link['timeline_position'] ?? 0) === -1;
+            }
+        }
         $timeline = $ticket->getTimelineItems(['with_logs' => false, 'with_validations' => false]);
         foreach ($timeline as $entry) {
             if (($entry['type'] ?? null) === Document_Item::class && is_array($entry['item'] ?? null)) {
@@ -585,22 +601,31 @@ class TicketTools
     }
 
     /**
-     * Adds `lite_notice` to a ticket result when the ticket has attachments
-     * Lite cannot read.
-     *
-     * @param array<string, mixed> $result
-     * @return array<string, mixed>
+     * Tools whose answer is about one ticket; front/mcp.php adds the
+     * attachment notice to their result (see attachmentNoticeFor()).
      */
-    private static function withAttachmentNotice(array $result, Ticket $ticket): array
+    public const ATTACHMENT_NOTICE_TOOLS = [
+        'glpi_get_ticket', 'glpi_get_ticket_timeline', 'glpi_get_ticket_followups', 'glpi_get_ticket_tasks',
+        'glpi_get_ticket_solutions', 'glpi_get_ticket_documents', 'glpi_analyze_itil_ticket_type',
+        'glpi_analyze_itil_ticket_category',
+    ];
+
+    /**
+     * The notice that Lite cannot read this ticket's attachments, or null
+     * when the caller sees none. Called after the tool itself has checked
+     * that the caller may read the ticket.
+     */
+    public static function attachmentNoticeFor(int $ticketId): ?string
     {
+        $ticket = new Ticket();
+        if ($ticketId <= 0 || !$ticket->getFromDB($ticketId) || !$ticket->can($ticketId, READ)) {
+            return null;
+        }
         $names = array_values(array_filter(array_map(
             static fn(array $d): ?string => $d['filename'] ?? $d['name'] ?? null,
             self::visibleAttachments($ticket)
         )));
-        if ($names !== []) {
-            $result['lite_notice'] = FullVersion::attachmentNotice($names);
-        }
-        return $result;
+        return $names === [] ? null : FullVersion::attachmentNotice($names);
     }
 
     public static function getDocuments(array $args): array
@@ -697,7 +722,7 @@ class TicketTools
         $id     = (int) $args['id'];
         $ticket = self::assertTicketReadable($id);
 
-        return self::withAttachmentNotice(array_merge(
+        return array_merge(
             [
                 'ticket_id'     => $id,
                 'subject'       => $ticket->fields['name'],
@@ -705,7 +730,7 @@ class TicketTools
                 'communication' => self::communicationExcerpt($ticket),
             ],
             self::itilTypeCheckPayload($ticket)
-        ), $ticket);
+        );
     }
 
     /**
@@ -1200,7 +1225,7 @@ class TicketTools
             }
         }
 
-        return self::withAttachmentNotice([
+        return [
             'ticket_id'            => $id,
             'subject'              => $ticket->fields['name'],
             'description'          => $ticket->fields['content'],
@@ -1231,6 +1256,6 @@ class TicketTools
                 . 'glpi_search_itil_categories (text from the ticket, ticket_type = evaluated_type) before '
                 . 'proposing. This server is read-only: tell the user the category (and the type, when '
                 . 'evaluated_type differs from current_type) has to be changed in GLPI itself.',
-        ], $ticket);
+        ];
     }
 }
