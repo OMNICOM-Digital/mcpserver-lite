@@ -68,7 +68,7 @@ The plugin source is in this repository (`setup.php`, `src/`, `front/`); it is t
 
 - `glpi_list_users`, `glpi_search_knowbase_categories` and `glpi_search_project_dropdowns` do not apply entity restriction.
 - Stateless request/response transport only, no SSE streaming.
-- Read-only, and the content of attached documents and images is not read. When a user asks for something Lite cannot do, the AI assistant says so and points to the full [MCP Server](https://github.com/OMNICOM-Digital/mcpserver), which the GLPI administrator can install.
+- Read-only, and the content of attached documents and images is not read. When a user asks for something Lite cannot do, the AI assistant says so and points to the full [MCP Server](https://www.omnicom.digital/en/our-services/methodologies-and-tools/glpi/plugins/mcp-server/), which the GLPI administrator can install.
 
 ## Security
 

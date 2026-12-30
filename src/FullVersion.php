@@ -13,7 +13,7 @@ namespace GlpiPlugin\Mcpserverlite;
  */
 final class FullVersion
 {
-    public const URL = 'https://github.com/OMNICOM-Digital/mcpserver';
+    public const URL = 'https://www.omnicom.digital/en/our-services/methodologies-and-tools/glpi/plugins/mcp-server/';
 
     /**
      * MCP server instructions, sent once per connection in the initialize answer.
