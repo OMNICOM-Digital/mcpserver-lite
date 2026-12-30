@@ -4,7 +4,7 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 
 ## Support line and release convention
 
-- **Support line:** 1.x, security support until at least **2031-12-18** (five years from the latest release), extended with every new release. See [SECURITY.md](SECURITY.md).
+- **Support line:** 1.x, security support until at least **2031-12-30** (five years from the latest release), extended with every new release. See [SECURITY.md](SECURITY.md).
 - **Feature releases** (`1.x.0`): new tools and features within the existing permission model.
 - **Patch releases** (`1.x.y`): fixes only, no new features.
 - **Security releases:** a patch release that fixes a vulnerability, published as a GitHub Release with a Security Advisory.
@@ -13,7 +13,7 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 
 ## 1.1.2
 
-Unreleased.
+Published 2026-12-30. Supported with security fixes until 2031-12-30.
 
 Security release: the access checks of MCP Server for GLPI 1.10.1 and 1.11.0 that apply to this read-only plugin. No new tools.
 
