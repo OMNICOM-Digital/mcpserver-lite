@@ -10,7 +10,7 @@ Security support is defined per **release line**, not per individual release. Al
 
 | Line | GLPI | First published | Security support until |
 |---|---|---|---|
-| 1.x | 11.0.11 to 11.9 | 2 November 2026 (1.1.0) | **30 December 2031**\* |
+| 1.x | 11.0.11 to 12.0 | 2 November 2026 (1.1.0) | **30 December 2031**\* |
 
 \* Five years from the latest release in the line (1.1.2, published on GitHub Releases on 30 December 2026). The date is extended whenever a new release is published in the line, so that every release in the line is supported for at least five years from its own release date.
 

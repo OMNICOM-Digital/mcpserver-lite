@@ -7,7 +7,7 @@
 <p align="center">
   <a href="https://github.com/OMNICOM-Digital/mcpserver-lite/releases/latest"><img src="https://img.shields.io/badge/release-1.1.2-13A688" alt="Release 1.1.2" /></a>
   <img src="https://img.shields.io/badge/license-GPLv3-13A688" alt="GPLv3 license" />
-  <img src="https://img.shields.io/badge/GLPI-11.0.11--11.9-13A688" alt="GLPI 11.0.11-11.9" />
+  <img src="https://img.shields.io/badge/GLPI-11.0.11--12.0-13A688" alt="GLPI 11.0.11-12.0" />
 </p>
 
 **The free, read-only edition of [MCP Server for GLPI](https://github.com/OMNICOM-Digital/mcpserver).**
@@ -55,8 +55,8 @@ The plugin source is in this repository (`setup.php`, `src/`, `front/`); it is t
 
 ## Compatibility
 
-- GLPI 11.0.11 - 11.9.99, on-premise
-- PHP 8.1 or later
+- GLPI 11.0.11 - 12.0.x, on-premise
+- PHP 8.2 or later
 
 ## Known limitations
 

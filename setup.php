@@ -23,7 +23,8 @@ define('PLUGIN_MCPSERVERLITE_VERSION', '1.2.0');
 // instance (11.0/bugfixes for anything version-sensitive). GLPI 10 has not
 // been tested; widen this range only after an actual test pass.
 define('PLUGIN_MCPSERVERLITE_MIN_GLPI', '11.0.11');
-define('PLUGIN_MCPSERVERLITE_MAX_GLPI', '11.9.99');
+// 1.2.0: one package for GLPI 11 and 12. Raise only after a test pass.
+define('PLUGIN_MCPSERVERLITE_MAX_GLPI', '12.0.99');
 
 /**
  * Init hook | REQUIRED.
@@ -104,7 +105,7 @@ function plugin_version_mcpserverlite()
                 'min' => PLUGIN_MCPSERVERLITE_MIN_GLPI,
                 'max' => PLUGIN_MCPSERVERLITE_MAX_GLPI,
             ],
-            'php'  => ['min' => '8.1'],
+            'php'  => ['min' => '8.2'],
         ],
     ];
 }

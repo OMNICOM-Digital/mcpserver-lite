@@ -78,4 +78,4 @@ Each user signs in with their own GLPI account and sees only what their GLPI rig
 
 ---
 
-*This guide covers MCP Server Lite 1.1.0 on GLPI 11.0.11 to 11.9.x. Architecture and full setup notes: [technical-overview.md](technical-overview.md). Other AI clients: [Connect Microsoft Copilot Studio](connect-copilot-studio.md). Back to the [README](../README.md).*
+*This guide covers MCP Server Lite 1.2.0 on GLPI 11.0.11 to 12.0.x. Architecture and full setup notes: [technical-overview.md](technical-overview.md). Other AI clients: [Connect Microsoft Copilot Studio](connect-copilot-studio.md). Back to the [README](../README.md).*

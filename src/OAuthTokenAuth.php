@@ -82,7 +82,11 @@ class OAuthTokenAuth
         $auth = new Auth();
         $auth->auth_succeded = true;
         $auth->user = $user;
-        Session::init($auth);
+        // 1.2.0: temporary session, as core's own API starts it on GLPI 12
+        // (Router::startTemporarySession()). Without it GLPI 12 records every
+        // MCP request as a new login. GLPI 11 has no second parameter and
+        // ignores it.
+        Session::init($auth, true);
     }
 
     /**

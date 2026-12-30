@@ -430,6 +430,12 @@ class ToolRegistry
             ],
         ];
 
+        // 1.2.0: GLPI 12 has no knowledge base categories (articles are filed
+        // under other articles), so the category lookup is not offered there.
+        if (!class_exists(\KnowbaseItemCategory::class)) {
+            unset(self::$tools['glpi_search_knowbase_categories']);
+        }
+
         return self::$tools;
     }
 

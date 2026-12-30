@@ -18,6 +18,10 @@ Unreleased.
 - **Fixed:** `glpi_list_overdue_tickets` always returned an empty list, so an AI assistant answered that no ticket was overdue. GLPI's search allows only "is" for the ticket status, so the two "is not solved / is not closed" criteria were read as "is solved and is closed". The tool now uses GLPI's own "not solved" status value. Affected since 1.0
 - `glpi_list_overdue_tickets` returns `time_to_resolve`, the date each ticket was due, so an AI assistant can say how late it is. Pending tickets are not listed, as in GLPI
 - The plugin no longer loads GLPI's obsolete `inc/includes.php` (GLPI 11 loads everything itself)
+- **GLPI 12:** the same package now installs and runs on GLPI 12.0 (supported range 11.0.11 to 12.0.x, PHP 8.2 or later). Upgrade Lite on GLPI 11 first, then GLPI; GLPI suspends plugins on a major upgrade, so resume Lite in Setup > Plugins afterwards
+- GLPI 12: MCP requests start a temporary session, as GLPI's own API does, so GLPI 12 does not record every request as a login
+- GLPI 12: `glpi_get_ticket_documents` lists private attachments only for users who may see them (author or "see private" right), as GLPI does
+- GLPI 12: the knowledge base has no categories, so `glpi_search_knowbase_categories` is not offered there; lists and search leave out the root article; `glpi_get_itil_category` returns the linked article as `knowbase_article`
 - Code comments no longer refer to internal documents
 - Upgrade: replace the plugin folder, then run **Update** for MCP Server Lite in Setup > Plugins. No database change
 

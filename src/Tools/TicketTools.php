@@ -14,6 +14,7 @@ use Group_Ticket;
 use ITILCategory;
 use ITILFollowup;
 use ITILSolution;
+use KnowbaseItem;
 use KnowbaseItemCategory;
 use ProblemTemplate;
 use Search;
@@ -476,7 +477,13 @@ class TicketTools
         $ticketId = (int) $args['ticket_id'];
         self::assertTicketReadable($ticketId);
 
-        $links = (new Document_Item())->find(['itemtype' => 'Ticket', 'items_id' => $ticketId]);
+        // 1.2.0: GLPI 12 has private attachments; core's own criteria leave
+        // out the ones the caller may not see (Document_Item::canViewItem()).
+        // GLPI 11 has no such method and no private attachments.
+        $privacy = method_exists(Document_Item::class, 'getPrivacyRestrictionCriteria')
+            ? Document_Item::getPrivacyRestrictionCriteria()
+            : [];
+        $links = (new Document_Item())->find(['itemtype' => 'Ticket', 'items_id' => $ticketId, ...$privacy]);
 
         $out = [];
         foreach ($links as $link) {
@@ -907,7 +914,17 @@ class TicketTools
         }
 
         $kbCategory = null;
-        if ((int) $f['knowbaseitemcategories_id'] > 0) {
+        // 1.2.0: GLPI 12 has no knowledge base categories; a category links
+        // to a knowledge base article there (knowbaseitems_id), shown only if
+        // the caller may read that article.
+        $kbArticle = null;
+        if ((int) ($f['knowbaseitems_id'] ?? 0) > 0) {
+            $a = new KnowbaseItem();
+            if ($a->getFromDB((int) $f['knowbaseitems_id']) && $a->canViewItem()) {
+                $kbArticle = ['id' => (int) $a->fields['id'], 'name' => $a->fields['name']];
+            }
+        }
+        if ((int) ($f['knowbaseitemcategories_id'] ?? 0) > 0 && class_exists(KnowbaseItemCategory::class)) {
             $k = new KnowbaseItemCategory();
             if ($k->getFromDB((int) $f['knowbaseitemcategories_id'])) {
                 $kbCategory = ['id' => (int) $k->fields['id'], 'completename' => $k->fields['completename']];
@@ -943,6 +960,7 @@ class TicketTools
             'responsible_user'    => self::resolveUserDetail((int) $f['users_id']),
             'responsible_group'   => $group,
             'knowbase_category'   => $kbCategory,
+            'knowbase_article'    => $kbArticle,
             'templates'           => [
                 'ticket_incident' => $template(TicketTemplate::class, (int) $f['tickettemplates_id_incident']),
                 'ticket_request'  => $template(TicketTemplate::class, (int) $f['tickettemplates_id_demand']),

@@ -35,6 +35,11 @@ class KnowbaseTools
         $criteria['SELECT']   = ['glpi_knowbaseitems.id', 'glpi_knowbaseitems.name', 'glpi_knowbaseitems.is_faq', 'glpi_knowbaseitems.date_mod'];
         $criteria['DISTINCT'] = true;
         $criteria['FROM']     = 'glpi_knowbaseitems';
+        // 1.2.0: GLPI 12 files articles under a root article ("Home"), which
+        // is a container, not content; leave it out of lists and search.
+        if (method_exists(KnowbaseItem::class, 'getRootId')) {
+            $criteria['WHERE'][] = ['NOT' => ['glpi_knowbaseitems.id' => KnowbaseItem::getRootId()]];
+        }
         return $criteria;
     }
 

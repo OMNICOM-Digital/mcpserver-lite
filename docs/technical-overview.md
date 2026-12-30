@@ -114,7 +114,7 @@ to an already-connected client (no SSE).
 
 ## Limitations
 
-- GLPI 11 only (declared range 11.0.11 to 11.9.99); GLPI 10 has not been tested.
+- GLPI 11 and 12 (declared range 11.0.11 to 12.0.99); GLPI 10 has not been tested. On GLPI 12 the knowledge base has no categories, so `glpi_search_knowbase_categories` is not offered there.
 - Stateless request/response transport only, no SSE streaming.
 - `glpi_list_users`, `glpi_search_knowbase_categories` and
   `glpi_search_project_dropdowns` do not apply entity restriction (stated in
