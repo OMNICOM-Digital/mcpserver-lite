@@ -1,6 +1,6 @@
 # Connect Microsoft Copilot Studio to GLPI with MCP Server Lite
 
-MCP Server Lite 1.2.0 | GLPI 11.0.11 to 12.0.x | OMNICOM
+MCP Server Lite 1.3.0 | GLPI 11.0.11 to 12.0.x | OMNICOM
 
 **You need:** GLPI 11.0.11 to 12.0.x, reachable over HTTPS from the internet, and a Super-Admin account. Self-hosted GLPI needs a GLPI Network registration key (**Setup > General > GLPI Network**) to use the Marketplace. In Copilot Studio, maker rights on the agent.
 
@@ -67,4 +67,4 @@ Each user signs in with their own GLPI account and sees only what their GLPI rig
 
 ---
 
-*This guide covers MCP Server Lite 1.2.0 on GLPI 11.0.11 to 12.0.x. Architecture and full setup notes: [technical-overview.md](technical-overview.md). Other AI clients: [Connect Claude](connect-claude.md). Back to the [README](../README.md).*
+*This guide covers MCP Server Lite 1.3.0 on GLPI 11.0.11 to 12.0.x. Architecture and full setup notes: [technical-overview.md](technical-overview.md). Other AI clients: [Connect Claude](connect-claude.md). Back to the [README](../README.md).*
