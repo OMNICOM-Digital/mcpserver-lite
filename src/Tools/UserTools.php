@@ -69,7 +69,7 @@ class UserTools
             ];
         }
 
-        $limit = min((int) ($args['limit'] ?? 20), 100);
+        $limit = max(1, min((int) ($args['limit'] ?? 20), 100));
         $rows  = (new User())->find($condition, ['name ASC'], $limit);
 
         $out = [];

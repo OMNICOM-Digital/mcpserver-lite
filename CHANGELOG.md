@@ -16,6 +16,9 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 Unreleased.
 
 - When a user asks for something Lite cannot do (read the content of a document or image, create or change tickets, projects, knowledge base articles, users or groups, submit a form), the AI assistant now says so plainly and points to the full MCP Server for GLPI, which their GLPI administrator can install. The hint is sent as MCP server instructions and in the description of `glpi_get_ticket_documents`; it appears only at such a limit, never as an advertisement
+- **Fixed:** `glpi_search_tickets` failed with an internal error when both `date_from` and `date_to` were given, and ignored a single date, so the results looked filtered when they were not. Each date is now its own condition on the opening date; `date_to` includes the whole day, and a date not in the form YYYY-MM-DD is refused
+- **Fixed:** a `limit` of 0 or less no longer removes the 100-row cap (lists of users, knowledge base, projects, forms, ITIL categories and tickets), and a negative `start` is read as 0
+- README: links to the guides and SECURITY.md work from the release zip too; the known limitations name only the tool without entity restriction
 - No database change
 
 ## 1.2.1

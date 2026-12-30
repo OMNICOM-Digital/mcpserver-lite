@@ -38,20 +38,20 @@ For the full toolset, the human-in-the-loop write confirmation and support, see 
    - **Manual:** extract the zip from [Releases](https://github.com/OMNICOM-Digital/mcpserver-lite/releases/latest) into `<glpi>/plugins/` (the folder must be named `mcpserverlite`), then install and activate the plugin in **Setup > Plugins**.
 
    Either way, the plugin creates nothing in the database.
-2. In **Setup > General > OAuth clients**, add a client with the redirect URI your AI client requires, all grant types enabled (including `client_credentials`) and at least the `api` scope. Copy the client ID and the client secret; GLPI OAuth clients are always confidential, so the secret is required. Redirect URIs: Claude `https://claude.ai/api/mcp/auth_callback`, Copilot Studio the callback URL it shows when you create the tool (see the [Copilot Studio guide](docs/connect-copilot-studio.md)).
-3. In your AI client, add a custom connector with the URL `https://<your-glpi>/plugins/mcpserverlite/front/mcp.php`, the client ID and secret from step 2, and the Streamable HTTP transport. Step-by-step: [Claude](docs/connect-claude.md), [Microsoft Copilot Studio](docs/connect-copilot-studio.md).
+2. In **Setup > General > OAuth clients**, add a client with the redirect URI your AI client requires, all grant types enabled (including `client_credentials`) and at least the `api` scope. Copy the client ID and the client secret; GLPI OAuth clients are always confidential, so the secret is required. Redirect URIs: Claude `https://claude.ai/api/mcp/auth_callback`, Copilot Studio the callback URL it shows when you create the tool (see the [Copilot Studio guide](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/docs/connect-copilot-studio.md)).
+3. In your AI client, add a custom connector with the URL `https://<your-glpi>/plugins/mcpserverlite/front/mcp.php`, the client ID and secret from step 2, and the Streamable HTTP transport. Step-by-step: [Claude](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/docs/connect-claude.md), [Microsoft Copilot Studio](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/docs/connect-copilot-studio.md).
 4. Each person signs in to GLPI in their own browser on first connection and gets their own token and their own rights.
 
-After an update that adds or removes tools, disconnect and reconnect the connector in the AI client. Full setup notes and the architecture: [docs/technical-overview.md](docs/technical-overview.md).
+After an update that adds or removes tools, disconnect and reconnect the connector in the AI client. Full setup notes and the architecture: [docs/technical-overview.md](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/docs/technical-overview.md).
 
 ### Connect your AI client
 
-- [Claude](docs/connect-claude.md)
-- [Microsoft Copilot Studio](docs/connect-copilot-studio.md)
+- [Claude](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/docs/connect-claude.md)
+- [Microsoft Copilot Studio](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/docs/connect-copilot-studio.md)
 
 ## Source code
 
-The plugin source is in this repository (`setup.php`, `src/`, `front/`); it is the folder GLPI expects as `<glpi>/plugins/mcpserverlite`. `main` can contain changes that are not released yet, so for installation use the zip from [Releases](https://github.com/OMNICOM-Digital/mcpserver-lite/releases/latest). Issues and pull requests are welcome; for security problems follow [SECURITY.md](SECURITY.md).
+The plugin source is in this repository (`setup.php`, `src/`, `front/`); it is the folder GLPI expects as `<glpi>/plugins/mcpserverlite`. `main` can contain changes that are not released yet, so for installation use the zip from [Releases](https://github.com/OMNICOM-Digital/mcpserver-lite/releases/latest). Issues and pull requests are welcome; for security problems follow [SECURITY.md](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/SECURITY.md).
 
 ## Compatibility
 
@@ -66,7 +66,7 @@ The plugin source is in this repository (`setup.php`, `src/`, `front/`); it is t
 
 ## Known limitations
 
-- `glpi_list_users`, `glpi_search_knowbase_categories` and `glpi_search_project_dropdowns` do not apply entity restriction.
+- `glpi_search_project_dropdowns` does not apply entity restriction (project states and types are small global lists). `glpi_list_users` and `glpi_search_knowbase_categories` are limited to the caller's active entities.
 - Stateless request/response transport only, no SSE streaming.
 - Read-only, and the content of attached documents and images is not read. When a user asks for something Lite cannot do, the AI assistant says so and points to the full [MCP Server](https://www.omnicom.digital/en/our-services/methodologies-and-tools/glpi/plugins/mcp-server/), which the GLPI administrator can install.
 
@@ -74,7 +74,7 @@ The plugin source is in this repository (`setup.php`, `src/`, `front/`); it is t
 
 Security support is defined per release line: the 1.x line is supported until at least **30 December 2031**, five years from its latest release, and every new release extends it. Security fixes are free and published here as security releases with an advisory.
 
-To report a vulnerability, see [SECURITY.md](SECURITY.md) or e-mail security@omnicom.digital. Please do not open public issues for security problems.
+To report a vulnerability, see [SECURITY.md](https://github.com/OMNICOM-Digital/mcpserver-lite/blob/main/SECURITY.md) or e-mail security@omnicom.digital. Please do not open public issues for security problems.
 
 ## License
 

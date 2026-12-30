@@ -66,7 +66,7 @@ class FormTools
     {
         $manager      = FormAccessControlManager::getInstance();
         $accessParams = self::currentAccessParameters();
-        $limit        = min((int) ($args['limit'] ?? 20), 100);
+        $limit        = max(1, min((int) ($args['limit'] ?? 20), 100));
 
         $out = [];
         foreach ((new Form())->find(['is_active' => 1]) as $row) {

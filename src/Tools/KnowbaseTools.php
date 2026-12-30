@@ -49,7 +49,7 @@ class KnowbaseTools
 
         $criteria = self::baseVisibleQuery();
         $criteria['ORDER'] = ['glpi_knowbaseitems.date_mod DESC'];
-        $criteria['LIMIT'] = min((int) ($args['limit'] ?? 20), 100);
+        $criteria['LIMIT'] = max(1, min((int) ($args['limit'] ?? 20), 100));
 
         return self::hydrateRows($DB->request($criteria));
     }
@@ -61,7 +61,7 @@ class KnowbaseTools
         $criteria = self::baseVisibleQuery();
         $criteria['WHERE'][] = ['glpi_knowbaseitems.name' => ['LIKE', '%' . $args['query'] . '%']];
         $criteria['ORDER']   = ['glpi_knowbaseitems.date_mod DESC'];
-        $criteria['LIMIT']   = min((int) ($args['limit'] ?? 20), 100);
+        $criteria['LIMIT']   = max(1, min((int) ($args['limit'] ?? 20), 100));
 
         return self::hydrateRows($DB->request($criteria));
     }
@@ -131,7 +131,7 @@ class KnowbaseTools
             ];
         }
 
-        $limit = min((int) ($args['limit'] ?? 20), 100);
+        $limit = max(1, min((int) ($args['limit'] ?? 20), 100));
         $rows  = (new KnowbaseItemCategory())->find($condition, ['completename ASC'], $limit);
 
         $out = [];

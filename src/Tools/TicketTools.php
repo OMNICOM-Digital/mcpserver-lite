@@ -74,6 +74,19 @@ class TicketTools
         return $ids;
     }
 
+    /**
+     * A YYYY-MM-DD date argument, checked so a typo answers 400 instead of
+     * being passed to GLPI's search.
+     */
+    private static function searchDate(string $value, string $name): string
+    {
+        $date = \DateTime::createFromFormat('!Y-m-d', $value);
+        if ($date === false || $date->format('Y-m-d') !== $value) {
+            throw new Exception("$name must be a date in the form YYYY-MM-DD", 400);
+        }
+        return $value;
+    }
+
     private static function hydrateSummary(int $id, array $extraDates = []): ?array
     {
         $ticket = new Ticket();
@@ -122,8 +135,8 @@ class TicketTools
 
         $ids = self::findTicketIds(
             $criteria,
-            (int) ($args['start'] ?? 0),
-            min((int) ($args['limit'] ?? 20), 100)
+            max(0, (int) ($args['start'] ?? 0)),
+            max(1, min((int) ($args['limit'] ?? 20), 100))
         );
 
         return array_values(array_filter(array_map([self::class, 'hydrateSummary'], $ids)));
@@ -377,16 +390,26 @@ class TicketTools
         if (isset($args['technician_id'])) {
             $criteria[] = ['link' => 'AND', 'field' => 5, 'searchtype' => 'equals', 'value' => (int) $args['technician_id']];
         }
-        if (!empty($args['date_from']) && !empty($args['date_to'])) {
+        // 1.3.0: GLPI's search has no "between" type (it failed with both
+        // dates and a single date was ignored). Each bound is its own
+        // criterion on the opening date (field 15); date_to includes the
+        // whole day.
+        if (!empty($args['date_from'])) {
             $criteria[] = [
-                'link' => 'AND', 'field' => 15, 'searchtype' => 'between',
-                'value' => [$args['date_from'], $args['date_to']],
+                'link' => 'AND', 'field' => 15, 'searchtype' => 'morethan',
+                'value' => self::searchDate((string) $args['date_from'], 'date_from') . ' 00:00:00',
+            ];
+        }
+        if (!empty($args['date_to'])) {
+            $criteria[] = [
+                'link' => 'AND', 'field' => 15, 'searchtype' => 'lessthan',
+                'value' => self::searchDate((string) $args['date_to'], 'date_to') . ' 23:59:59',
             ];
         }
 
         // Verified against glpi-project/glpi src/Search.php: getDatas()
         // param key is "deleted", not "is_deleted" (my earlier guess).
-        $ids = self::findTicketIds($criteria, 0, min((int) ($args['limit'] ?? 20), 100));
+        $ids = self::findTicketIds($criteria, 0, max(1, min((int) ($args['limit'] ?? 20), 100)));
 
         return array_values(array_filter(array_map([self::class, 'hydrateSummary'], $ids)));
     }
@@ -413,7 +436,7 @@ class TicketTools
             ['link' => 'AND', 'field' => 12, 'searchtype' => 'equals', 'value' => 'notold'],
         ];
 
-        $ids = self::findTicketIds($criteria, 0, min((int) ($args['limit'] ?? 20), 100));
+        $ids = self::findTicketIds($criteria, 0, max(1, min((int) ($args['limit'] ?? 20), 100)));
 
         // 1.2.0: with the due date, so the caller can say how late a ticket is.
         return array_values(array_filter(array_map(

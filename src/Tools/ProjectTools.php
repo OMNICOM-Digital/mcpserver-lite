@@ -76,7 +76,7 @@ class ProjectTools
             $criteria[] = ['link' => 'AND', 'field' => 12, 'searchtype' => 'equals', 'value' => (int) $args['state_id']];
         }
 
-        $ids = self::findProjectIds($criteria, (int) ($args['start'] ?? 0), min((int) ($args['limit'] ?? 20), 100));
+        $ids = self::findProjectIds($criteria, max(0, (int) ($args['start'] ?? 0)), max(1, min((int) ($args['limit'] ?? 20), 100)));
         return array_values(array_filter(array_map([self::class, 'hydrateSummary'], $ids)));
     }
 
@@ -93,7 +93,7 @@ class ProjectTools
             $criteria[] = ['link' => 'AND', 'field' => 'view', 'searchtype' => 'contains', 'value' => $args['text']];
         }
 
-        $ids = self::findProjectIds($criteria, 0, min((int) ($args['limit'] ?? 20), 100));
+        $ids = self::findProjectIds($criteria, 0, max(1, min((int) ($args['limit'] ?? 20), 100)));
         return array_values(array_filter(array_map([self::class, 'hydrateSummary'], $ids)));
     }
 
@@ -168,7 +168,7 @@ class ProjectTools
             $condition['name'] = ['LIKE', '%' . $args['text'] . '%'];
         }
 
-        $limit = min((int) ($args['limit'] ?? 20), 100);
+        $limit = max(1, min((int) ($args['limit'] ?? 20), 100));
         $rows  = $item->find($condition, ['name ASC'], $limit);
 
         $out = [];
