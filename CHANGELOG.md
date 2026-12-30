@@ -13,7 +13,7 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 
 ## 1.3.1
 
-Unreleased.
+Published 2026-12-30. Supported with security fixes until 2031-12-30.
 
 - When a ticket has attachments, including images pasted into a followup, every ticket tool (ticket, timeline, followups, tasks, solutions, documents and both analysis tools) adds a short notice that Lite cannot read them, with the file names and a link to the full MCP Server for GLPI. The AI assistant is asked to show it as a highlighted block at the end of every answer about that ticket, so the user knows the answer does not include what the attachments show
 - **Fixed:** `glpi_get_ticket_documents` listed only files attached to the ticket itself; it now also lists files added to followups, tasks and solutions that the user may see, with `attached_to` saying where
