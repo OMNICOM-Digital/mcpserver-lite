@@ -1,8 +1,8 @@
 # Connect Claude to GLPI with MCP Server Lite
 
-MCP Server Lite 1.1.0 | GLPI 11.0.11 or later | OMNICOM
+MCP Server Lite 1.2.0 | GLPI 11.0.11 to 12.0.x | OMNICOM
 
-**You need:** GLPI 11.0.11 or later, reachable over HTTPS from the internet, and a Super-Admin account. Self-hosted GLPI needs a GLPI Network registration key (**Setup > General > GLPI Network**) to use the Marketplace.
+**You need:** GLPI 11.0.11 to 12.0.x, reachable over HTTPS from the internet, and a Super-Admin account. Self-hosted GLPI needs a GLPI Network registration key (**Setup > General > GLPI Network**) to use the Marketplace.
 
 ## Step 1: Activate the plugin
 

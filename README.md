@@ -58,6 +58,12 @@ The plugin source is in this repository (`setup.php`, `src/`, `front/`); it is t
 - GLPI 11.0.11 - 12.0.x, on-premise
 - PHP 8.2 or later
 
+### Moving from GLPI 11 to 12
+
+1. On GLPI 11, update MCP Server Lite to 1.2.0 or later first (older versions do not run on GLPI 12).
+2. Upgrade GLPI to 12.
+3. GLPI suspends all plugins after a major upgrade: in **Setup > Plugins**, resume plugin execution. Existing OAuth clients and connectors keep working.
+
 ## Known limitations
 
 - `glpi_list_users`, `glpi_search_knowbase_categories` and `glpi_search_project_dropdowns` do not apply entity restriction.

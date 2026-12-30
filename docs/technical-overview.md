@@ -1,6 +1,6 @@
 # MCP Server Lite: technical overview
 
-A native, **read-only** MCP (Model Context Protocol) endpoint inside GLPI 11
+A native, **read-only** MCP (Model Context Protocol) endpoint inside GLPI 11 and 12
 (`front/mcp.php`). AI clients such as Claude can look up tickets, projects,
 knowledge base articles, forms, users, groups and entities, without an
 external Node/Python MCP server and without a shared API token. Every call
@@ -135,8 +135,8 @@ More at https://omnicom.digital.
 
 - https://github.com/pluginsGLPI/example: plugin structure and conventions
 - https://github.com/glpi-project/glpi: GLPI core. Verification for
-  anything version-sensitive defaults to the `11.0/bugfixes` branch, not
-  `main`, which is already moving towards GLPI 12.
+  anything version-sensitive uses the `11.0/bugfixes` and `12.0/bugfixes`
+  branches, not `main`.
 
 ## License
 
