@@ -53,10 +53,31 @@ function mcp_error_response($id, int $code, string $message, string $authError =
     exit;
 }
 
+/**
+ * 1.1.2 (from MCP Server 1.11.0). Text of a handler's exception for the client.
+ * GLPI throws database errors as RuntimeException with the whole SQL statement
+ * in the message (DBmysql::doQuery(), 11.0/bugfixes); those are logged in
+ * files/_log/mcpserverlite.log and replaced.
+ */
+function mcp_public_message(Throwable $e, string $toolName): string
+{
+    if (!str_starts_with($e->getMessage(), 'MySQL ')) {
+        return $e->getMessage();
+    }
+    Toolbox::logInFile(
+        'mcpserverlite',
+        sprintf("Database error in tool %s: %s (%s:%d)\n", $toolName, $e->getMessage(), $e->getFile(), $e->getLine()),
+        true
+    );
+    return "database error while running $toolName; details are in the plugin log";
+}
+
 $raw = file_get_contents('php://input');
 $req = json_decode($raw, true);
 
-if (!is_array($req) || !isset($req['method'])) {
+// 1.1.2 (MCP Server 1.10.1 N-4): a non-string method is an invalid request,
+// not a TypeError (HTTP 500) in str_starts_with() below.
+if (!is_array($req) || !isset($req['method']) || !is_string($req['method'])) {
     mcp_error_response($req['id'] ?? null, 400, 'invalid_json_rpc_request');
 }
 
@@ -146,7 +167,10 @@ try {
         'jsonrpc' => '2.0',
         'id'      => $id,
         'result'  => [
-            'content' => [['type' => 'text', 'text' => $e->getMessage()]],
+            'content' => [[
+                'type' => 'text',
+                'text' => mcp_public_message($e, is_string($toolName ?? null) ? $toolName : ''),
+            ]],
             'isError' => true,
         ],
     ]);

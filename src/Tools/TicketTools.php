@@ -147,7 +147,7 @@ class TicketTools
             'observers'             => $actors['observers'],
             'assigned_technicians'  => $actors['assigned_technicians'],
             'assigned_groups'       => $actors['assigned_groups'],
-            'timeline'              => $ticket->getTimelineItems(),
+            'timeline'              => self::timeline($ticket),
         ];
 
         // A ticket still in "New" hasn't been triaged yet — this is exactly
@@ -433,6 +433,13 @@ class TicketTools
     {
         $ticketId = (int) $args['ticket_id'];
         self::assertTicketReadable($ticketId);
+        // 1.1.2 (MCP Server 1.10.1 N-1): GLPI shows approvals only to a
+        // profile with a right on them (the timeline checks
+        // $validation_class::canView(), 11.0/bugfixes): a create, validate or
+        // purge right on ticketvalidation. Stock Self-Service has none.
+        if (!TicketValidation::canView()) {
+            throw new Exception('not allowed to view approvals of this ticket (approval right required)', 403);
+        }
 
         $rows = (new TicketValidation())->find(
             ['tickets_id' => $ticketId],
@@ -477,7 +484,34 @@ class TicketTools
         $ticketId = (int) $args['id'];
         $ticket   = self::assertTicketReadable($ticketId);
 
-        return $ticket->getTimelineItems();
+        return self::timeline($ticket);
+    }
+
+    /**
+     * Core's rights-filtered timeline without the raw PHP `object` of each
+     * entry (1.1.2, from MCP Server 1.11.0). Every document entry carries the
+     * same Document instance, so its `object` shows whichever document core
+     * loaded last. What the entry is about is in `item`; a document's storage
+     * path and checksum are left out of it (Rule 11: no internals to the
+     * caller).
+     *
+     * @return array<mixed>
+     */
+    private static function timeline(Ticket $ticket): array
+    {
+        $timeline = $ticket->getTimelineItems();
+        foreach ($timeline as &$entry) {
+            unset($entry['object']);
+            if (($entry['type'] ?? null) === Document_Item::class) {
+                unset($entry['item']['filepath'], $entry['item']['sha1sum']);
+            }
+            foreach ($entry['documents'] ?? [] as $key => $document) {
+                unset($entry['documents'][$key]['object']);
+                unset($entry['documents'][$key]['item']['filepath'], $entry['documents'][$key]['item']['sha1sum']);
+            }
+        }
+        unset($entry);
+        return $timeline;
     }
 
     /**

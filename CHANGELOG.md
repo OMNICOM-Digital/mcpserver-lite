@@ -11,6 +11,18 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 - **Tags** are the plain version number without a prefix (for example `1.1.0`), matching the version in `setup.php`.
 - Entries prefixed **Security:** fix a vulnerability or close a security gap.
 
+## 1.1.2
+
+Unreleased.
+
+Security release: the access checks of MCP Server for GLPI 1.10.1 and 1.11.0 that apply to this read-only plugin. No new tools.
+
+- **Security:** `glpi_get_ticket_validations` returned a ticket's approvals, with the approvers and both approval comments, to anyone who could read the ticket. GLPI shows approvals only to a profile with a right on approvals (`TicketValidation::canView()`), so a Self-Service requester could see what the GLPI interface hides from them. The tool now requires that right, as MCP Server 1.10.1 does (N-1). The ticket timeline already followed GLPI's rule
+- **Security:** a JSON-RPC request whose `method` was not a string ended in a PHP error (HTTP 500) before authentication. It now gets the normal `invalid_json_rpc_request` answer (N-4). No data or access was exposed
+- **Security:** database errors no longer reach the client with their SQL statement; they are logged in `files/_log/mcpserverlite.log` and the client gets a short message naming the tool
+- **Security:** `glpi_get_ticket` and `glpi_get_ticket_timeline` no longer return GLPI's raw internal `object` of each timeline entry, nor the storage path and checksum of documents. What each entry is about is still in `item`
+- Upgrade: replace the plugin folder, then run **Update** for MCP Server Lite in Setup > Plugins. No database change. AI clients keep working without reconnecting
+
 ## 1.1.1
 
 Published 2026-12-18. Supported with security fixes until 2031-12-18.
