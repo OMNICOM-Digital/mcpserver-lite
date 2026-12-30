@@ -11,6 +11,13 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 - **Tags** are the plain version number without a prefix (for example `1.1.0`), matching the version in `setup.php`.
 - Entries prefixed **Security:** fix a vulnerability or close a security gap.
 
+## 1.2.1
+
+Published 2026-12-30. Supported with security fixes until 2031-12-30.
+
+- **Security:** `glpi_get_ticket` showed Self-Service users the name, login and e-mail of the assigned technicians and the names of the assigned groups, even where the entity setting "Anonymize support agents" hides them in GLPI. Lite now applies the setting as GLPI's own Self-Service pages do: the agent or group is shown with the anonymized name (generic name or nickname) and without login, e-mail or id, and the user ids of those agents in the ticket, followups, tasks and timeline are returned as 0. Technicians and administrators are not affected. Affected: 1.2.0 and earlier
+- Upgrade: replace the plugin folder, then run **Update** for MCP Server Lite in Setup > Plugins. No database change
+
 ## 1.2.0
 
 Published 2026-12-30. Supported with security fixes until 2031-12-30.

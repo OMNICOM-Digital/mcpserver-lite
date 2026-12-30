@@ -5,7 +5,7 @@
 <h1 align="center">MCP Server Lite for GLPI</h1>
 
 <p align="center">
-  <a href="https://github.com/OMNICOM-Digital/mcpserver-lite/releases/latest"><img src="https://img.shields.io/badge/release-1.2.0-13A688" alt="Release 1.2.0" /></a>
+  <a href="https://github.com/OMNICOM-Digital/mcpserver-lite/releases/latest"><img src="https://img.shields.io/badge/release-1.2.1-13A688" alt="Release 1.2.1" /></a>
   <img src="https://img.shields.io/badge/license-GPLv3-13A688" alt="GPLv3 license" />
   <img src="https://img.shields.io/badge/GLPI-11.0.11--12.0-13A688" alt="GLPI 11.0.11-12.0" />
 </p>
