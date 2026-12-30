@@ -207,7 +207,7 @@ class ToolRegistry
                 'handler' => [TicketTools::class, 'getValidations'],
             ],
             'glpi_get_ticket_documents' => [
-                'description' => 'List documents attached to a ticket. ' . FullVersion::documentContentNote(),
+                'description' => 'List documents attached to a ticket and to its followups, tasks and solutions that you may see (attached_to says where). ' . FullVersion::documentContentNote(),
                 'interfaces'  => [self::INTERFACE_CENTRAL, self::INTERFACE_HELPDESK],
                 'input_schema' => [
                     'type' => 'object',

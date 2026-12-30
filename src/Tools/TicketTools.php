@@ -3,6 +3,7 @@
 namespace GlpiPlugin\Mcpserverlite\Tools;
 
 use ChangeTemplate;
+use GlpiPlugin\Mcpserverlite\FullVersion;
 use CommonITILActor;
 use DbUtils;
 use Document;
@@ -208,7 +209,7 @@ class TicketTools
             }
         }
 
-        return $result;
+        return self::withAttachmentNotice($result, $ticket);
     }
 
     /**
@@ -548,10 +549,64 @@ class TicketTools
         return $rows ? array_values($rows)[0] : [];
     }
 
+    /**
+     * Documents in the ticket's timeline that the caller may see: attached
+     * to the ticket, or to one of its followups, tasks or solutions.
+     *
+     * @return array<int, array<string, mixed>> keyed by document id
+     */
+    private static function visibleAttachments(Ticket $ticket): array
+    {
+        $out = [];
+        $add = static function (array $item, string $attachedTo) use (&$out): void {
+            $id = (int) ($item['id'] ?? 0);
+            if ($id > 0 && !isset($out[$id])) {
+                $out[$id] = [
+                    'id'          => $id,
+                    'name'        => $item['name'] ?? null,
+                    'filename'    => $item['filename'] ?? null,
+                    'mime'        => $item['mime'] ?? null,
+                    'attached_to' => $attachedTo,
+                ];
+            }
+        };
+        $timeline = $ticket->getTimelineItems(['with_logs' => false, 'with_validations' => false]);
+        foreach ($timeline as $entry) {
+            if (($entry['type'] ?? null) === Document_Item::class && is_array($entry['item'] ?? null)) {
+                $add($entry['item'], 'ticket');
+            }
+            foreach ($entry['documents'] ?? [] as $document) {
+                if (is_array($document['item'] ?? null)) {
+                    $add($document['item'], strtolower((string) ($entry['itiltype'] ?? 'ticket')));
+                }
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Adds `lite_notice` to a ticket result when the ticket has attachments
+     * Lite cannot read.
+     *
+     * @param array<string, mixed> $result
+     * @return array<string, mixed>
+     */
+    private static function withAttachmentNotice(array $result, Ticket $ticket): array
+    {
+        $names = array_values(array_filter(array_map(
+            static fn(array $d): ?string => $d['filename'] ?? $d['name'] ?? null,
+            self::visibleAttachments($ticket)
+        )));
+        if ($names !== []) {
+            $result['lite_notice'] = FullVersion::attachmentNotice($names);
+        }
+        return $result;
+    }
+
     public static function getDocuments(array $args): array
     {
         $ticketId = (int) $args['ticket_id'];
-        self::assertTicketReadable($ticketId);
+        $ticket   = self::assertTicketReadable($ticketId);
 
         // 1.2.0: GLPI 12 has private attachments; core's own criteria leave
         // out the ones the caller may not see (Document_Item::canViewItem()).
@@ -565,15 +620,22 @@ class TicketTools
         foreach ($links as $link) {
             $doc = new Document();
             if ($doc->getFromDB((int) $link['documents_id'])) {
-                $out[] = [
-                    'id'       => (int) $doc->fields['id'],
-                    'name'     => $doc->fields['name'],
-                    'filename' => $doc->fields['filename'],
-                    'mime'     => $doc->fields['mime'] ?? null,
+                $out[(int) $doc->fields['id']] = [
+                    'id'          => (int) $doc->fields['id'],
+                    'name'        => $doc->fields['name'],
+                    'filename'    => $doc->fields['filename'],
+                    'mime'        => $doc->fields['mime'] ?? null,
+                    'attached_to' => 'ticket',
                 ];
             }
         }
-        return $out;
+        // 1.3.1: documents added to followups, tasks and solutions are linked
+        // to those items, not to the ticket; GLPI's timeline lists the ones
+        // the caller may see.
+        foreach (self::visibleAttachments($ticket ?? self::assertTicketReadable($ticketId)) as $id => $doc) {
+            $out[$id] ??= $doc;
+        }
+        return array_values($out);
     }
 
     public static function getTimeline(array $args): array
@@ -635,7 +697,7 @@ class TicketTools
         $id     = (int) $args['id'];
         $ticket = self::assertTicketReadable($id);
 
-        return array_merge(
+        return self::withAttachmentNotice(array_merge(
             [
                 'ticket_id'     => $id,
                 'subject'       => $ticket->fields['name'],
@@ -643,7 +705,7 @@ class TicketTools
                 'communication' => self::communicationExcerpt($ticket),
             ],
             self::itilTypeCheckPayload($ticket)
-        );
+        ), $ticket);
     }
 
     /**
@@ -1138,7 +1200,7 @@ class TicketTools
             }
         }
 
-        return [
+        return self::withAttachmentNotice([
             'ticket_id'            => $id,
             'subject'              => $ticket->fields['name'],
             'description'          => $ticket->fields['content'],
@@ -1169,6 +1231,6 @@ class TicketTools
                 . 'glpi_search_itil_categories (text from the ticket, ticket_type = evaluated_type) before '
                 . 'proposing. This server is read-only: tell the user the category (and the type, when '
                 . 'evaluated_type differs from current_type) has to be changed in GLPI itself.',
-        ];
+        ], $ticket);
     }
 }

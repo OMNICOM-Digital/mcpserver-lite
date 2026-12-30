@@ -11,6 +11,14 @@ Release history of MCP Server Lite. Releases are published under [Releases](http
 - **Tags** are the plain version number without a prefix (for example `1.1.0`), matching the version in `setup.php`.
 - Entries prefixed **Security:** fix a vulnerability or close a security gap.
 
+## 1.3.1
+
+Unreleased.
+
+- When a ticket has attachments, `glpi_get_ticket` and the two ticket analysis tools now return a short notice that Lite cannot read them, with the file names and a link to the full MCP Server for GLPI. The AI assistant is asked to show it as a highlighted block at the end of every answer about that ticket, so the user knows the answer does not include what the attachments show
+- **Fixed:** `glpi_get_ticket_documents` listed only files attached to the ticket itself; it now also lists files added to followups, tasks and solutions that the user may see, with `attached_to` saying where
+- No database change
+
 ## 1.3.0
 
 Published 2026-12-30. Supported with security fixes until 2031-12-30.
